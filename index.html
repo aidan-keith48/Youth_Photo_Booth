@@ -276,7 +276,7 @@ dialog img{width:auto;max-height:44vh;margin:12px auto}
             <button class="button save-action" disabled>Save Photo</button>
             <button class="button subtle" id="back">Back</button>
           </div>
-          <p class="hint">Select Canon SELPHY CP1500, confirm postcard or 4 × 6 paper where available, and print.</p>
+          <p class="hint print-hint">Select Canon SELPHY CP1500, confirm postcard or 4 × 6 paper where available, and print.</p>
           <p class="status output-status" role="status"></p>
           <button class="button subtle print-done" hidden>Done with print dialog</button>
         </div>
@@ -287,7 +287,7 @@ dialog img{width:auto;max-height:44vh;margin:12px auto}
       <div class="panel complete-panel">
         <div class="preview-wrap"><img id="final-preview" alt="Your finished photo print"></div>
         <div>
-          <p class="quiet">Select Canon SELPHY CP1500 and confirm postcard or 4 × 6 paper in the print dialog where available.</p>
+          <p class="quiet print-hint">Select Canon SELPHY CP1500 and confirm postcard or 4 × 6 paper in the print dialog where available.</p>
           <div class="actions">
             <button class="button primary" id="new-session">New Photo Session</button>
             <button class="button print-action" disabled>Print Again</button>
@@ -377,6 +377,11 @@ const smooth = (low, high, value) => {
 const newCrop = () => ({ zoom: 1, x: 0, y: 0 });
 const newSlots = () => Array.from({ length: 3 }, () => ({ photo: null, crop: newCrop(), busy: false }));
 const demo = new URLSearchParams(location.search).get('demo') === '1';
+// iPadOS Safari can report a desktop Mac user agent.
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const photosPrintHint = 'Open the saved image in Photos, then tap Share → Print.';
+const saveToPhotosHint = 'Tap Save Photo, then touch and hold the preview to save the image to Photos. ' + photosPrintHint;
 const state = { screen: 'welcome', mode: 'live', slots: newSlots(), theme: 0, paper: THEMES[0].defaultPaper, selected: 0, facing: 'user', session: 0 };
 const art = THEMES.map(() => ({ source: null, variants: new Map(), thumbnails: new Map() }));
 let composition;
@@ -1131,7 +1136,8 @@ function releaseOutput() {
 }
 
 function updateOutputControls() {
-  const usable = Boolean(output?.ready && output.version === renderVersion && !state.slots.some(slot => slot.busy));
+  const usable = Boolean(output?.ready && !output.sharing
+    && output.version === renderVersion && !state.slots.some(slot => slot.busy));
   all('.save-action').forEach(control => { control.disabled = !usable || printing; });
   all('.print-action').forEach(control => { control.disabled = !usable || printing; });
   all('.print-done').forEach(control => { control.hidden = !printing; });
@@ -1289,7 +1295,9 @@ async function prepareOutput(version) {
     const blob = await withPrintDensity(raw);
     if (version !== renderVersion || state.screen !== 'customize') return;
     releaseOutput();
-    const prepared = { blob, version, url: URL.createObjectURL(blob), name: fileName(), ready: false };
+    const name = fileName();
+    const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
+    const prepared = { file, version, url: URL.createObjectURL(file || blob), name, ready: false, sharing: false };
     output = prepared;
     await loadPrintImage($('print-image'), prepared.url);
     if (output !== prepared || version !== renderVersion || state.screen !== 'customize') return;
@@ -1329,15 +1337,21 @@ function finishPrint() {
   printing = false;
   clearTimeout(printPromptTimer);
   outputStatus('');
-  if (output?.ready) {
-    $('final-preview').src = output.url;
-    if (state.screen !== 'complete') showScreen('complete');
-  }
+  if (output?.ready) showFinishedPhoto();
   updateOutputControls();
 }
 
+function showFinishedPhoto() {
+  $('final-preview').src = output.url;
+  if (state.screen !== 'complete') showScreen('complete');
+}
+
 function printPhoto() {
-  if (printing || !output?.ready || output.version !== renderVersion) return;
+  if (printing || !output?.ready || output.sharing || output.version !== renderVersion) return;
+  if (isIOS) {
+    shareForPrint(output);
+    return;
+  }
   if (typeof window.print !== 'function') {
     outputStatus('Printing is unavailable in this browser. Use Save Photo to keep the PNG.');
     return;
@@ -1361,8 +1375,33 @@ function printPhoto() {
   }
 }
 
+async function shareForPrint(prepared) {
+  const file = shareFile();
+  if (!file) {
+    outputStatus('Photo sharing is unavailable in this browser. ' + saveToPhotosHint);
+    return;
+  }
+  const screen = state.screen;
+  const stillCurrent = () => output === prepared && prepared.version === renderVersion && state.screen === screen;
+  prepared.sharing = true;
+  outputStatus('');
+  updateOutputControls();
+  try {
+    // The file is already encoded. Open the share sheet during the tap.
+    await navigator.share({ files: [file] });
+    if (stillCurrent()) showFinishedPhoto();
+  } catch (error) {
+    if (error.name !== 'AbortError' && stillCurrent()) {
+      outputStatus('The share sheet could not open. ' + saveToPhotosHint);
+    }
+  } finally {
+    prepared.sharing = false;
+    updateOutputControls();
+  }
+}
+
 function showSave() {
-  if (!output?.ready || printing) return;
+  if (!output?.ready || output.sharing || printing) return;
   const dialog = $('save-dialog');
   $('save-preview').src = output.url;
   $('download').href = output.url;
@@ -1380,9 +1419,13 @@ function closeSave() {
 }
 
 function shareFile() {
-  if (!output?.ready || !navigator.share || !navigator.canShare || typeof File !== 'function') return null;
-  const file = new File([output.blob], output.name, { type: 'image/png' });
-  return navigator.canShare({ files: [file] }) ? file : null;
+  const file = output?.ready ? output.file : null;
+  if (!file || typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return null;
+  try {
+    return navigator.canShare({ files: [file] }) ? file : null;
+  } catch {
+    return null;
+  }
 }
 
 async function sharePhoto() {
@@ -1488,6 +1531,11 @@ function loadDemo() {
 }
 
 function initialize() {
+  if (isIOS) {
+    const hint = 'In the share sheet, choose Print and select Canon SELPHY CP1500. '
+      + 'If Print is missing, choose Save Image. ' + photosPrintHint;
+    all('.print-hint').forEach(node => { node.textContent = hint; });
+  }
   THEMES.forEach((theme, index) => {
     const selector = button('', theme.name, () => chooseTheme(index));
     selector.className = 'button theme';
