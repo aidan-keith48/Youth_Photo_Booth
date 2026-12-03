@@ -1,0 +1,1601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#110f13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TPC Photo Booth">
+<meta name="description" content="The TPC Youth Formal 2026 photo booth. Take three photos and make a keepsake.">
+<title>TPC Youth Formal 2026 · Photo Booth</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23110f13'/%3E%3Cpath d='M32 9Q34 30 55 32Q34 34 32 55Q30 34 9 32Q30 30 32 9Z' fill='%23e7c789'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--base:#110f13;--surface:#1c181f;--raised:#251f28;--ink:#faf0de;--muted:#c4b8ba;--gold:#e9c98e;--line:#59483e;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--base);color:var(--ink);font:1rem/1.5 var(--sans)}
+button,input{font:inherit}
+button{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible,section:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+button:disabled{opacity:.48;cursor:default}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:400;line-height:1.05;letter-spacing:-.035em}
+h3{font-size:1.05rem}
+a{color:var(--gold)}
+img,video,canvas{display:block;max-width:100%}
+.app{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 78% 33%,#34252d 0%,transparent 53%);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.mast,.site-foot{width:min(100% - 48px,1240px);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mast{min-height:77px;border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:12px;align-items:center;font-weight:650;letter-spacing:.14em;text-transform:uppercase;font-size:.76rem;line-height:1.45}
+.mark{height:34px;width:34px;display:grid;place-items:center;border:1px solid #977652;border-radius:50%;color:var(--gold);font-size:1.15rem}
+.brand time,.site-foot,.quiet,.hint{color:var(--muted)}
+.site-foot{margin-top:auto;border-top:1px solid var(--line);padding:17px 0;font-size:.78rem}
+.site-foot span:first-child{color:var(--gold);letter-spacing:.14em;text-transform:uppercase}
+.button{display:inline-flex;min-height:48px;align-items:center;justify-content:center;gap:9px;padding:10px 17px;border:1px solid var(--line);border-radius:9px;background:var(--raised);color:var(--ink);text-decoration:none;font-weight:650;cursor:pointer;text-align:center}
+.button:not(:disabled):is(:hover,:focus-visible){border-color:var(--gold);background:#332932}
+.button.primary{background:linear-gradient(130deg,#f4d9a2,#dcb274);color:#20160f;border-color:#f4d9a2}
+.button.primary:not(:disabled):is(:hover,:focus-visible){background:#ffe3ad}
+.button.subtle{background:transparent}
+.button.small{font-size:.875rem;padding:7px 12px;min-height:44px}
+.actions,.toggles,.slot-actions,.demo{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.button[aria-pressed=true],.button.selected{border-color:var(--gold);background:#3c2f32;color:#ffe0a6}
+.icon{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hero{width:min(100% - 64px,1150px);margin:auto;display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;gap:12px;padding:52px 0}
+.hero-copy{position:relative;z-index:2}
+.overline{display:flex;align-items:center;gap:11px;color:var(--gold);font-size:.76rem;font-weight:650;text-transform:uppercase;letter-spacing:.24em}
+.overline::before{content:"";background:#98764e;width:26px;height:1px}
+.hero h1{font-size:clamp(4rem,8.35vw,8rem);margin:19px 0 20px}
+.hero h1 em{color:var(--gold);font-weight:400}
+.hero p{font-size:clamp(1rem,1.8vw,1.20rem);color:var(--muted);max-width:25ch;margin-bottom:28px}
+.hero .button{min-height:61px;padding:14px 25px}
+.hero-art{position:relative;min-width:0;aspect-ratio:1.16;display:flex;align-items:center;justify-content:center;isolation:isolate;margin:0}
+.hero-art::before,.hero-art::after{content:"";position:absolute;z-index:-1;border:1px solid #ab85564d;width:90%;height:85%;border-radius:50%;transform:rotate(-21deg)}
+.hero-art::after{width:97%;height:74%;transform:rotate(24deg);border-color:#ab85562e}
+.hero-spark{position:absolute;color:var(--gold);font-size:clamp(1rem,2.6vw,2rem);text-shadow:0 0 24px #e7b46985}
+.hero-spark.one{top:10%;left:12%}.hero-spark.two{bottom:11%;right:10%}.hero-spark.three{top:17%;right:8%;font-size:1rem}
+.hero-print{position:absolute;width:32%;aspect-ratio:2/3;background:#241d25;border-radius:4px;border:1px solid #ba955e99;box-shadow:0 14px 34px #060409b0;transform:translate(var(--slide),var(--rise)) rotate(var(--turn))}
+.hero-print:nth-of-type(1){--slide:-91%;--rise:9%;--turn:-21deg;z-index:1}
+.hero-print:nth-of-type(2){--slide:-49%;--rise:0%;--turn:-11deg;z-index:2}
+.hero-print:nth-of-type(3){--slide:0%;--rise:-5%;--turn:-1deg;z-index:4}
+.hero-print:nth-of-type(4){--slide:48%;--rise:1%;--turn:10deg;z-index:3}
+.hero-print:nth-of-type(5){--slide:90%;--rise:11%;--turn:20deg;z-index:1}
+.stage{width:min(100% - 48px,1120px);margin:0 auto;padding:24px 0 38px}
+.stage-head{margin:20px 0}
+.stage-head h1{font-size:clamp(2.55rem,6vw,4.65rem)}
+.stage-head p{margin-top:7px;color:var(--muted)}
+.steps{display:flex;gap:0;list-style:none;padding:0;margin:0;max-width:470px;color:var(--muted)}
+.steps li{display:flex;align-items:center;gap:8px;flex:1;font-size:.88rem}
+.steps li:not(:last-child)::after{content:"";height:1px;background:var(--line);flex:1;margin:0 9px}
+.steps b{display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;font-size:.75rem}
+.steps [aria-current=step]{color:var(--gold);font-weight:650}
+.steps [aria-current=step] b{background:var(--gold);color:#20160f;border-color:var(--gold)}
+.panel{background:#1a161de8;border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}
+.capture-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+.capture-grid.manual{grid-template-columns:minmax(0,1fr)}
+.capture-grid.manual .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.capture-grid.manual .slot{display:block}
+.capture-grid.manual .slot-image{margin-bottom:8px}
+.capture-grid.manual .slot + .slot{border-top:0}
+.viewfinder{position:relative;overflow:hidden;display:grid;place-items:center;aspect-ratio:4/3;background:radial-gradient(ellipse at 50% 33%,#392b39,#0c0a0f 76%);border:1px solid var(--line);border-radius:11px}
+.viewfinder video{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.viewfinder video.mirrored{transform:scaleX(-1)}
+.camera-empty{text-align:center;color:var(--muted);padding:16px}
+.camera-empty .icon{width:44px;height:44px;color:var(--gold);margin-bottom:4px}
+.countdown{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#100c1480;color:white;font-weight:750;text-shadow:0 2px 12px #000;pointer-events:none}
+.countdown strong{font:clamp(5rem,15vw,9rem)/1 var(--serif)}
+.flash{position:absolute;inset:0;background:white;opacity:0;pointer-events:none}
+.flash.active{animation:shutter .26s ease-out}
+@keyframes shutter{0%{opacity:.84}100%{opacity:0}}
+.camera-controls{margin-top:12px}
+.duration{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--muted);font-size:.875rem;margin-left:auto}
+select{min-height:44px;border:1px solid var(--line);border-radius:7px;background:var(--raised);color:var(--ink);font:inherit;padding:0 8px}
+.status{margin-top:8px;min-height:1.5em;color:#f3c48f;font-size:.9rem}
+.slot{padding:10px 0;display:grid;grid-template-columns:minmax(76px,31%) minmax(0,1fr);gap:12px;align-items:center}
+.slot + .slot{border-top:1px solid #493b41}
+.slot-image{position:relative;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center;color:var(--muted);background:#28212a;border-radius:8px}
+.slot-image canvas{position:absolute;inset:0;width:100%;height:100%}
+.slot-image span{font:1.6rem/1 var(--serif)}
+.slot-actions{margin-top:5px;gap:5px}
+.slot-actions .button{padding:6px 8px}
+.capture-next{justify-content:flex-end;margin-top:14px}
+.custom-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.print-design{display:grid;gap:12px;min-width:0}
+.preview-panel{text-align:center;padding:15px}
+.preview-wrap{margin:0 auto;position:relative;width:min(100%,350px);aspect-ratio:2/3;box-shadow:0 8px 27px #08060acc;background:#0c0a0d}
+.preview-wrap canvas,.preview-wrap img{width:100%;height:100%}
+#preview{touch-action:none;cursor:grab}
+#preview:active{cursor:grabbing}
+.guide{position:absolute;pointer-events:none;inset:3%;border:1px dashed #31ead9}
+.guide.slot-guide{inset:auto;border:1px dashed #ff8fce}
+.crop-outline{position:absolute;pointer-events:none;border:1px solid #ffe0a6;border-radius:4%;box-shadow:0 0 0 1px #20130d9c}
+.preview-panel .hint{margin-top:10px}
+.controls{display:grid;gap:12px}
+.controls h2{font:700 1rem/1.5 var(--sans);letter-spacing:0;margin-bottom:8px}
+.themes{display:flex;gap:9px;overflow:auto;scroll-snap-type:x proximity;padding:4px 4px 9px;scrollbar-color:#8d6950 #2b242c}
+.theme{display:flex;flex-direction:column;align-items:stretch;gap:5px;flex:0 0 96px;scroll-snap-align:start;padding:5px 5px 7px;font-size:.79rem;line-height:1.2}
+.theme canvas{width:100%;aspect-ratio:2/3;border-radius:4px;background:#100d14}
+.theme span{display:grid;place-content:center;min-height:2.4em}
+.swatch{width:23px;aspect-ratio:2/3;border:2px double #b9924b;border-radius:2px;background:#16101a}
+.swatch.white{background:#fff}
+.zoom{display:flex;align-items:center;gap:10px;margin:9px 0}
+.zoom input{width:100%;min-width:45px;height:44px;accent-color:var(--gold)}
+.crop-actions{margin-top:6px}
+.hint{font-size:.87rem}
+#complete .preview-wrap{width:min(100%,300px)}
+.complete-panel{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.complete-panel .actions{margin-top:17px}
+dialog{max-width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);background:var(--surface);border:1px solid var(--line);border-radius:14px;color:var(--ink);padding:17px}
+dialog::backdrop{background:#0a080ce0}
+dialog h2{font-size:1.75rem;margin-bottom:9px}
+dialog img{width:auto;max-height:44vh;margin:12px auto}
+.demo{padding-top:12px;color:var(--muted);font-size:.875rem}
+.demo:not([hidden]) + .hero{margin-top:auto}
+.demo label{display:flex;min-height:44px;align-items:center;gap:6px}
+.demo input{accent-color:var(--gold)}
+#print-sheet{display:none}
+@media(min-width:701px) and (max-width:930px) and (orientation:portrait){
+ .hero{grid-template-columns:1fr;text-align:center;gap:15px;padding:40px 0}
+ .hero-copy .overline{justify-content:center}
+ .hero h1 br{display:none}
+ .hero h1{font-size:clamp(4.3rem,10vw,7rem)}
+ .hero p{margin-inline:auto;max-width:none}
+ .hero-art{width:min(100%,560px);margin:auto}
+}
+@media(max-width:700px){
+ .mast,.site-foot,.stage{width:calc(100% - 28px)}
+ .mast{min-height:62px}
+ .hero{width:calc(100% - 34px);grid-template-columns:1fr;text-align:center;gap:14px;padding:36px 0 24px}
+ .hero-copy .overline{justify-content:center}
+ .hero h1{font-size:clamp(3.35rem,12.3vw,5.1rem);margin:13px 0}
+ .hero h1 br{display:none}
+ .hero p{margin:0 auto 19px}
+ .hero-art{width:min(100%,440px);margin:auto}
+ .capture-grid,.custom-grid,.complete-panel{grid-template-columns:minmax(0,1fr)}
+ .capture-grid.manual .slots{display:block}
+ .capture-grid.manual .slot{display:grid}
+ .capture-grid.manual .slot + .slot{border-top:1px solid #493b41}
+ .duration{margin-left:0}
+ .preview-wrap{width:min(100%,305px)}
+ .panel{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;scroll-behavior:auto!important}}
+@page{size:4in 6in;margin:0}
+@media print{
+ html,body{margin:0!important;padding:0!important;background:#fff!important;width:4in;height:6in}
+ body>*{display:none!important}
+ body #print-sheet{display:block!important;margin:0;padding:0;width:4in;height:6in;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+ #print-sheet img{display:block;width:4in;height:6in;max-width:none;object-fit:contain;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="camera-icon" viewBox="0 0 24 24"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v12H2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+</svg>
+<div class="app">
+  <header class="mast">
+    <div class="brand"><span class="mark" aria-hidden="true">✦</span><span>TPC Youth Formal<br><time datetime="2026">2026</time></span></div>
+    <button class="button subtle small" id="exit" hidden>End session</button>
+  </header>
+  <aside id="demo" class="stage demo" aria-label="Demo controls" hidden>
+    <button class="button small" id="load-demo">Load sample photos</button>
+    <label><input type="checkbox" id="slot-guide"> Photo alignment</label>
+    <label><input type="checkbox" id="safe-guide"> Print safe area</label>
+  </aside>
+  <main id="welcome" class="hero">
+    <div class="hero-copy">
+      <div class="overline">TPC Youth Formal 2026</div>
+      <h1 tabindex="-1">Photo <br><em>Booth</em></h1>
+      <p>Take three photos. Choose your frame. Print your memories.</p>
+      <button class="button primary" id="start"><svg class="icon" aria-hidden="true"><use href="#camera-icon"/></svg>Start Photo Booth</button>
+    </div>
+    <figure class="hero-art" aria-label="Five decorative photo strips in lavender, cream and gold">
+      <span class="hero-spark one" aria-hidden="true">✦</span><span class="hero-spark two" aria-hidden="true">✧</span><span class="hero-spark three" aria-hidden="true">✦</span>
+      <canvas class="hero-print" width="240" height="360" aria-hidden="true"></canvas>
+      <canvas class="hero-print" width="240" height="360" aria-hidden="true"></canvas>
+      <canvas class="hero-print" width="240" height="360" aria-hidden="true"></canvas>
+      <canvas class="hero-print" width="240" height="360" aria-hidden="true"></canvas>
+      <canvas class="hero-print" width="240" height="360" aria-hidden="true"></canvas>
+    </figure>
+  </main>
+  <main class="stage" id="workflow" hidden>
+    <ol class="steps" aria-label="Photo booth progress">
+      <li><b aria-hidden="true">1</b>Capture</li>
+      <li><b aria-hidden="true">2</b>Customize</li>
+      <li><b aria-hidden="true">3</b>Print</li>
+    </ol>
+    <section id="capture" hidden>
+      <div class="stage-head"><h1 tabindex="-1">Capture three photos</h1><p>Strike a pose with the booth camera or add photos one at a time.</p></div>
+      <div class="toggles" aria-label="Capture mode" role="group">
+        <button class="button" id="live-mode" aria-pressed="true">Booth camera</button>
+        <button class="button" id="manual-mode" aria-pressed="false">Camera or library</button>
+      </div>
+      <div class="capture-grid" id="capture-grid">
+        <div class="panel" id="camera-panel">
+          <div class="viewfinder">
+            <video id="video" autoplay muted playsinline hidden></video>
+            <div class="camera-empty" id="camera-empty"><svg class="icon" aria-hidden="true"><use href="#camera-icon"/></svg><p id="camera-hint">Enable camera to see your live preview.</p></div>
+            <div class="countdown" id="countdown" hidden><strong></strong><span></span></div>
+            <div class="flash" id="flash" aria-hidden="true"></div>
+          </div>
+          <div class="actions camera-controls">
+            <button class="button primary" id="enable-camera">Enable camera</button>
+            <button class="button primary" id="shoot" hidden>Take three photos</button>
+            <button class="button" id="flip" hidden>Switch camera</button>
+            <button class="button" id="cancel-shoot" hidden>Cancel countdown</button>
+            <label class="duration">Countdown <select id="duration"><option value="3">3 seconds</option><option value="5">5 seconds</option></select></label>
+          </div>
+          <p class="status" id="camera-status" role="status"></p>
+        </div>
+        <div class="panel">
+          <h3 id="review-title">Your photos</h3>
+          <div class="slots" id="slots" aria-labelledby="review-title"></div>
+          <p class="status" id="capture-status" role="status"></p>
+        </div>
+      </div>
+      <div class="actions capture-next"><button class="button primary" id="next" disabled>Next · Customize</button></div>
+      <input type="file" id="native-input" accept="image/*" capture="environment" hidden>
+      <input type="file" id="library-input" accept="image/*" hidden>
+    </section>
+    <section id="customize" hidden>
+      <div class="stage-head"><h1 tabindex="-1">Make it yours</h1><p>Choose a frame and adjust your photos for the 4 × 6 print.</p></div>
+      <div class="custom-grid">
+        <div class="print-design">
+          <div class="panel preview-panel">
+            <div class="preview-wrap" id="preview-wrap">
+              <canvas id="preview" width="1200" height="1800" tabindex="0" aria-label="Print preview. Select a photo by tapping it. Drag it or use the arrow keys to reposition it." aria-describedby="crop-hint"></canvas>
+              <div class="crop-outline" id="crop-outline" hidden></div>
+              <div class="guide" id="safe-overlay" hidden></div>
+            </div>
+            <p class="hint" id="crop-hint">Drag a photo to reposition it. Zoom in for more room to move.</p>
+          </div>
+          <div class="panel"><h2 id="frame-label">Frame</h2><div class="themes" id="themes" role="group" aria-labelledby="frame-label"></div></div>
+        </div>
+        <div class="controls">
+          <div class="panel">
+            <h2 id="paper-label">Background</h2>
+            <div class="toggles" role="group" aria-labelledby="paper-label">
+              <button class="button small" id="original" aria-pressed="true"><span class="swatch" aria-hidden="true"></span>Original</button>
+              <button class="button small" id="white" aria-pressed="false"><span class="swatch white" aria-hidden="true"></span>White Background</button>
+            </div>
+            <p id="paper-note" class="hint" hidden></p>
+          </div>
+          <div class="panel">
+            <h2 id="crop-label">Crop a photo</h2>
+            <div class="toggles" id="crop-choices" role="group" aria-labelledby="crop-label">
+              <button class="button small" data-crop="0" aria-pressed="true">Photo 1</button>
+              <button class="button small" data-crop="1" aria-pressed="false">Photo 2</button>
+              <button class="button small" data-crop="2" aria-pressed="false">Photo 3</button>
+            </div>
+            <label class="zoom" for="zoom">Zoom <input type="range" id="zoom" min="1" max="3" step=".02" value="1"><output id="zoom-value" for="zoom">100%</output></label>
+            <div class="actions crop-actions"><button class="button small" id="reset-crop">Reset crop</button><button class="button small" id="replace">Replace photo</button></div>
+          </div>
+          <div class="actions">
+            <button class="button primary print-action" disabled>Print Photo</button>
+            <button class="button save-action" disabled>Save Photo</button>
+            <button class="button subtle" id="back">Back</button>
+          </div>
+          <p class="hint">Select Canon SELPHY CP1500, confirm postcard or 4 × 6 paper where available, and print.</p>
+          <p class="status output-status" role="status"></p>
+          <button class="button subtle print-done" hidden>Done with print dialog</button>
+        </div>
+      </div>
+    </section>
+    <section id="complete" hidden>
+      <div class="stage-head"><h1 tabindex="-1">Your photo is ready!</h1></div>
+      <div class="panel complete-panel">
+        <div class="preview-wrap"><img id="final-preview" alt="Your finished photo print"></div>
+        <div>
+          <p class="quiet">Select Canon SELPHY CP1500 and confirm postcard or 4 × 6 paper in the print dialog where available.</p>
+          <div class="actions">
+            <button class="button primary" id="new-session">New Photo Session</button>
+            <button class="button print-action" disabled>Print Again</button>
+            <button class="button save-action" disabled>Save Photo</button>
+          </div>
+          <p class="status output-status" role="status"></p>
+          <button class="button subtle print-done" hidden>Done with print dialog</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-foot"><span>TPC Youth Formal · 2026</span><span>Photos stay on this device</span></footer>
+</div>
+<dialog id="save-dialog" aria-labelledby="save-title">
+  <h2 id="save-title">Save your photo</h2>
+  <p class="hint">Download the PNG, or touch and hold the preview to save or share it in Safari.</p>
+  <img id="save-preview" alt="Full-resolution photo ready to save">
+  <div class="actions">
+    <a class="button primary" id="download" download>Download PNG</a>
+    <button class="button" id="share" hidden>Share Photo</button>
+    <button class="button subtle" id="close-save">Close</button>
+  </div>
+  <p class="status" id="save-status" role="status"></p>
+</dialog>
+<div id="print-sheet"><img id="print-image" alt="Finished TPC Youth Formal 2026 photo print"></div>
+<script>
+'use strict';
+const WIDTH = 1200;
+const HEIGHT = 1800;
+const TIMING = { first: 5, gap: 5 };
+const MAX_PHOTO_SIDE = 1920;
+
+// Slot geometry uses the 1200 × 1800 output coordinates. Banner points were
+// traced against a 483 × 720 reference of each original and retain the matte
+// behind the original lettering in white mode.
+const THEMES = [
+  {
+    name: 'Midnight Sparkle', asset: './assets/IMG_2955.webp', style: 'sparkle', defaultPaper: 'original',
+    x: 207, width: 786, height: 378, y: [224, 629, 1034], radius: 24, stroke: 5, ink: '#C9A9DF',
+    paper: '#15101D', trim: '#C9A9DF',
+    white: {
+      black: 30, shadow: 86, saturation: .22, chroma: 16, matte: [21, 20, 24],
+      banner: [[146,635],[190,626],[243,623],[293,626],[337,632],[337,666],[292,659],[242,657],[193,660],[146,668]]
+    }
+  },
+  {
+    name: 'Classic Elegance', asset: './assets/IMG_2957.webp', style: 'classic', defaultPaper: 'original',
+    x: 158, width: 884, height: 405, y: [176, 612, 1048], radius: 20, stroke: 4, ink: '#C5A15C',
+    paper: '#f4e7ce', trim: '#25324c',
+    white: { cream: true, light: 177, warmth: 52, matte: [246, 231, 202], note: 'The navy and gold details stay in place on white.' }
+  },
+  {
+    name: 'Golden Celebration', asset: './assets/IMG_2961.webp', style: 'glitter', defaultPaper: 'original',
+    x: 190, width: 820, height: 391, y: [185, 613, 1041], radius: 30, stroke: 5, ink: '#D4AF37',
+    paper: '#141011', trim: '#d9ad5f',
+    white: {
+      black: 12, shadow: 70, saturation: .21, chroma: 9, matte: [0, 0, 0],
+      banner: [[126,626],[169,616],[192,615],[243,622],[292,626],[332,624],[356,619],[345,641],[356,655],[321,663],[281,658],[241,653],[192,652],[147,657],[126,662],[137,642]]
+    }
+  },
+  {
+    name: 'Timeless Gold', asset: './assets/IMG_2962.webp', style: 'timeless', defaultPaper: 'white',
+    x: 156, width: 888, height: 420, y: [160, 610, 1060], radius: 26, stroke: 5, ink: '#C9A34E',
+    paper: '#151113', trim: '#caa05d',
+    white: {
+      black: 15, shadow: 74, saturation: .20, chroma: 8, matte: [0, 0, 0],
+      banner: [[139,623],[188,612],[239,608],[294,612],[344,622],[344,658],[292,648],[245,645],[191,649],[139,660]]
+    }
+  },
+  {
+    name: 'Royal Art Deco', asset: './assets/IMG_2963.webp', style: 'deco', defaultPaper: 'white',
+    x: 292, width: 616, height: 310, y: [388, 725, 1062], radius: 24, stroke: 5, ink: '#C9A34E',
+    paper: '#141115', trim: '#cba15d',
+    white: {
+      black: 14, shadow: 72, saturation: .20, chroma: 8, matte: [0, 0, 0],
+      banner: [[140,589],[181,573],[221,565],[243,563],[281,568],[311,576],[342,587],[330,597],[331,613],[309,603],[278,596],[250,592],[225,592],[191,598],[154,613],[154,600]]
+    }
+  }
+];
+const $ = id => document.getElementById(id);
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const smooth = (low, high, value) => {
+  const t = clamp((value - low) / (high - low), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const newCrop = () => ({ zoom: 1, x: 0, y: 0 });
+const newSlots = () => Array.from({ length: 3 }, () => ({ photo: null, crop: newCrop(), busy: false }));
+const demo = new URLSearchParams(location.search).get('demo') === '1';
+const state = { screen: 'welcome', mode: 'live', slots: newSlots(), theme: 0, paper: THEMES[0].defaultPaper, selected: 0, facing: 'user', session: 0 };
+const art = THEMES.map(() => ({ source: null, variants: new Map(), thumbnails: new Map() }));
+let composition;
+let output = null;
+let renderVersion = 0;
+let exportTimer;
+let renderFrame;
+let wakeLock;
+let wakeRequest = false;
+let drag = null;
+
+function makeCanvas(width = WIDTH, height = HEIGHT) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
+function rounded(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function sparkle(ctx, x, y, radius, color) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - radius);
+  ctx.quadraticCurveTo(x + radius * .16, y - radius * .15, x + radius * .68, y);
+  ctx.quadraticCurveTo(x + radius * .16, y + radius * .15, x, y + radius);
+  ctx.quadraticCurveTo(x - radius * .16, y + radius * .15, x - radius * .68, y);
+  ctx.quadraticCurveTo(x - radius * .16, y - radius * .15, x, y - radius);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function seeded(seed) {
+  return () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+function metallic(ctx, light, white) {
+  const gold = ctx.createLinearGradient(0, 150, 1170, 1600);
+  gold.addColorStop(0, white ? '#906227' : '#9e6d3f');
+  gold.addColorStop(.3, light);
+  gold.addColorStop(.67, white ? '#a77335' : '#c18d51');
+  gold.addColorStop(1, light);
+  return gold;
+}
+
+function frameCorner(ctx, x, y, dx, dy, paint, style) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(dx, dy);
+  ctx.strokeStyle = paint;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  if (style === 'classic') {
+    ctx.moveTo(0, 146);
+    ctx.bezierCurveTo(1, 32, 81, 76, 54, 41);
+    ctx.bezierCurveTo(41, 20, 18, 33, 27, 51);
+    ctx.bezierCurveTo(42, 81, 78, 14, 156, 0);
+    ctx.moveTo(4, 91);
+    ctx.quadraticCurveTo(78, 77, 95, 23);
+  } else {
+    for (let i = 0; i < 4; i++) {
+      const offset = i * 19;
+      ctx.moveTo(offset, 293 - offset);
+      ctx.lineTo(offset, 94 + offset);
+      ctx.quadraticCurveTo(offset, offset, 81 + offset, offset);
+      ctx.lineTo(282 - offset, offset);
+    }
+    ctx.moveTo(10, 10);
+    ctx.lineTo(139, 139);
+    ctx.lineTo(207, 10);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function fallbackFrame(theme, paper) {
+  const canvas = makeCanvas();
+  const ctx = canvas.getContext('2d');
+  const white = paper === 'white';
+  const navy = theme.style === 'classic';
+  const lavender = theme.style === 'sparkle';
+  const paint = metallic(ctx, lavender ? '#e4c7f7' : '#f1cf8b', white);
+  ctx.fillStyle = white ? '#ffffff' : theme.paper;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.strokeStyle = paint;
+  ctx.lineWidth = 5;
+  rounded(ctx, 58, 58, 1084, 1684, lavender ? 81 : 12);
+  ctx.stroke();
+  ctx.lineWidth = 2;
+  rounded(ctx, 76, 76, 1048, 1648, lavender ? 67 : 8);
+  ctx.stroke();
+  if (lavender) {
+    for (const [x, y, dir] of [[148, 137, 1], [1050, 139, -1], [100, 1608, 1], [1100, 1608, -1]]) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir, y > 1000 ? -1 : 1);
+      ctx.rotate(-.34);
+      ctx.lineCap = 'round';
+      for (const [color, offset] of [['#ba8fce', 0], ['#e7aabd', 17], ['#e8bf8c', 35]]) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.moveTo(-58, 15 + offset);
+        ctx.bezierCurveTo(-82, -79, 56, -68, 66, 6 + offset);
+        ctx.bezierCurveTo(69, 30 + offset, 87, 40 + offset, 105, 31 + offset);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+  if (navy || theme.style === 'deco') {
+    const deco = theme.style === 'deco';
+    for (const dx of [-1, 1]) {
+      for (const dy of [-1, 1]) frameCorner(ctx, dx === 1 ? 105 : 1095, dy === 1 ? 105 : 1695, dx, dy, navy ? theme.trim : paint, theme.style);
+    }
+    if (deco) {
+      for (let i = 0; i < 7; i++) {
+        const angle = (i - 3) * .22;
+        ctx.strokeStyle = paint;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(600 + Math.sin(angle) * 30, 306 - Math.cos(angle) * 30);
+        ctx.lineTo(600 + Math.sin(angle) * 170, 306 - Math.cos(angle) * 170);
+        ctx.stroke();
+      }
+      sparkle(ctx, 600, 290, 41, paint);
+    }
+  }
+  if (theme.style === 'glitter' || lavender) {
+    const random = seeded(2026);
+    const palette = lavender ? ['#caa8e9', '#e9b0cc', '#e5c09a'] : ['#c58c4c', '#e0b875', '#f5d99c'];
+    for (let i = 0; i < (lavender ? 105 : 765); i++) {
+      const side = random() > .5;
+      const edge = 48 + random() ** 2 * (lavender ? 110 : 93);
+      const x = side ? WIDTH - edge : edge;
+      const y = 85 + random() * 1630;
+      const r = 1 + random() ** 3 * (lavender ? 15 : 9);
+      ctx.globalAlpha = .36 + random() * .62;
+      if (r > 6) sparkle(ctx, x, y, r * 2, palette[i % 3]);
+      else {
+        ctx.fillStyle = palette[i % 3];
+        ctx.fillRect(x, y, r, r);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  const plaqueY = theme.style === 'deco' ? 1588 : 1615;
+  const bannerInk = navy ? theme.trim : white ? '#815622' : '#f5dca9';
+  ctx.strokeStyle = paint;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(290, plaqueY + 20);
+  ctx.lineTo(910, plaqueY + 20);
+  ctx.stroke();
+  sparkle(ctx, 600, plaqueY - 62, 20, paint);
+  ctx.fillStyle = bannerInk;
+  ctx.textAlign = 'center';
+  ctx.font = '41px Georgia, serif';
+  ctx.fillText('TPC YOUTH FORMAL', 600, plaqueY, 640);
+  ctx.font = '34px Georgia, serif';
+  ctx.fillText('2 0 2 6', 600, plaqueY + 65);
+  return canvas;
+}
+
+function bannerMask(points, bounds) {
+  if (!points) return null;
+  const mapped = points.map(([x, y]) => [bounds.x + x / 483 * bounds.w, bounds.y + y / 720 * bounds.h]);
+  const top = Math.max(0, Math.floor(Math.min(...mapped.map(point => point[1]))) - 1);
+  const bottom = Math.min(HEIGHT, Math.ceil(Math.max(...mapped.map(point => point[1]))) + 1);
+  const canvas = makeCanvas(WIDTH, bottom - top);
+  const ctx = canvas.getContext('2d');
+  ctx.beginPath();
+  mapped.forEach(([x, y], index) => {
+    if (index === 0) ctx.moveTo(x, y - top);
+    else ctx.lineTo(x, y - top);
+  });
+  ctx.closePath();
+  ctx.fill();
+  return { top, bottom, data: ctx.getImageData(0, 0, WIDTH, bottom - top).data };
+}
+
+function whiteArtwork(ctx, config, bounds) {
+  const pixels = ctx.getImageData(0, 0, WIDTH, HEIGHT);
+  const data = pixels.data;
+  const classic = config.cream;
+  const mask = bannerMask(config.banner, bounds);
+  for (let y = 0; y < HEIGHT; y++) {
+    const maskRow = mask && y >= mask.top && y < mask.bottom ? (y - mask.top) * WIDTH : -1;
+    for (let x = 0; x < WIDTH; x++) {
+      const i = (y * WIDTH + x) * 4;
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const chroma = max - min;
+      const light = .2126 * r + .7152 * g + .0722 * b;
+      if (classic) {
+        // Only the light, warm paper family is eligible. The navy and the
+        // higher-chroma antique gold stay in the artwork.
+        const weight = smooth(config.light, config.light + 55, light)
+          * (1 - smooth(config.warmth, config.warmth + 25, chroma))
+          * smooth(-7, 4, r - b);
+        for (let c = 0; c < 3; c++) data[i + c] += (255 - data[i + c]) * weight;
+        continue;
+      }
+      const protect = maskRow >= 0 ? mask.data[(maskRow + x) * 4 + 3] / 255 : 0;
+      if (protect === 1) continue;
+      // Estimate an antialiased foreground over a dark matte. Strong color
+      // retains its original value while the edge mixes into the white paper.
+      const saturation = chroma / Math.max(max, 1);
+      const tonal = smooth(config.black, config.shadow, light);
+      const colored = smooth(config.chroma * .3, config.chroma * 4, chroma)
+        * smooth(config.saturation * .38, config.saturation, saturation);
+      const coverage = Math.max(tonal, colored);
+      for (let c = 0; c < 3; c++) {
+        const lifted = Math.max(0, data[i + c] - config.matte[c] * (1 - coverage))
+          + 255 * (1 - coverage);
+        data[i + c] = lifted * (1 - protect) + data[i + c] * protect;
+      }
+    }
+  }
+  ctx.putImageData(pixels, 0, 0);
+}
+
+function frameArt(index, paper, thumbnail = false) {
+  const item = art[index];
+  const cache = thumbnail ? item.thumbnails : item.variants;
+  if (cache.has(paper)) return cache.get(paper);
+  if (thumbnail) {
+    const full = frameArt(index, paper);
+    const thumb = makeCanvas(240, 360);
+    thumb.getContext('2d').drawImage(full, 0, 0, 240, 360);
+    cache.set(paper, thumb);
+    if (!item.source) item.variants.delete(paper);
+    return thumb;
+  }
+  const theme = THEMES[index];
+  let canvas;
+  if (item.source) {
+    canvas = makeCanvas();
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = paper === 'white' ? '#fff' : theme.paper;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    const scale = Math.min(WIDTH / item.source.naturalWidth, HEIGHT / item.source.naturalHeight);
+    const w = item.source.naturalWidth * scale, h = item.source.naturalHeight * scale;
+    const bounds = { x: (WIDTH - w) / 2, y: (HEIGHT - h) / 2, w, h };
+    ctx.drawImage(item.source, bounds.x, bounds.y, bounds.w, bounds.h);
+    if (paper === 'white') whiteArtwork(ctx, theme.white, bounds);
+  } else {
+    canvas = fallbackFrame(theme, paper);
+  }
+  cache.set(paper, canvas);
+  // Retain the most recently used full-size variants on memory-constrained iPads.
+  const resident = art.flatMap(entry => [...entry.variants].map(([key, value]) => ({ entry, key, value })));
+  if (resident.length > 4) {
+    const old = resident.filter(frame => frame.value !== canvas).sort((a, b) => a.value.used - b.value.used)[0];
+    old.entry.variants.delete(old.key);
+  }
+  canvas.used = performance.now();
+  return canvas;
+}
+
+function loadFrames() {
+  THEMES.forEach((theme, index) => {
+    const image = new Image();
+    image.onload = () => {
+      art[index].source = image;
+      art[index].variants.clear();
+      art[index].thumbnails.clear();
+      drawFrameChoices(index);
+      drawHero(index);
+      if (state.screen === 'customize' && state.theme === index) requestComposition();
+    };
+    const alternate = theme.asset.replace(/\.webp$/, '.JPG');
+    image.onerror = () => { if (!image.src.endsWith(alternate.slice(1))) image.src = alternate; };
+    image.src = theme.asset;
+  });
+}
+
+function photoRect(theme, i) {
+  return { x: theme.x, y: theme.y[i], w: theme.width, h: theme.height };
+}
+
+function cropSize(photo, rect, zoom) {
+  const scale = Math.max(rect.w / photo.width, rect.h / photo.height) * zoom;
+  return { w: photo.width * scale, h: photo.height * scale };
+}
+
+function cover(ctx, photo, rect, crop) {
+  const { w, h } = cropSize(photo, rect, crop.zoom);
+  const x = rect.x + (rect.w - w) * (1 - crop.x) / 2;
+  const y = rect.y + (rect.h - h) * (1 - crop.y) / 2;
+  ctx.drawImage(photo, x, y, w, h);
+}
+
+function drawPrint(ctx, index, paper, slots, thumbnail = false) {
+  const theme = THEMES[index];
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  const frame = frameArt(index, paper, thumbnail);
+  frame.used = performance.now();
+  ctx.drawImage(frame, 0, 0, WIDTH, HEIGHT);
+  slots.forEach(({ photo, crop }, i) => {
+    const rect = photoRect(theme, i);
+    ctx.save();
+    rounded(ctx, rect.x, rect.y, rect.w, rect.h, theme.radius);
+    ctx.clip();
+    if (photo) cover(ctx, photo, rect, crop);
+    ctx.restore();
+    ctx.strokeStyle = theme.ink;
+    ctx.lineWidth = theme.stroke;
+    rounded(ctx, rect.x, rect.y, rect.w, rect.h, theme.radius);
+    ctx.stroke();
+  });
+}
+
+function samplePhotos() {
+  const palettes = [
+    ['#514060', '#e0a9af', '#e7af87', '#735482', '#402a34', '#debdab'],
+    ['#683a4c', '#dd9a75', '#bc7d58', '#3b3e5b', '#231c24', '#eaa1a8'],
+    ['#343956', '#b397b5', '#e0ae8c', '#8f5c64', '#512f3b', '#b4aaec']
+  ];
+  return palettes.map(([dark, light, skin, suit, hair, glow], i) => {
+    const canvas = makeCanvas(1000, 540);
+    const ctx = canvas.getContext('2d');
+    const random = seeded(913 + i);
+    const backdrop = ctx.createLinearGradient(0, 0, 1000, 540);
+    backdrop.addColorStop(0, dark);
+    backdrop.addColorStop(1, light);
+    ctx.fillStyle = backdrop;
+    ctx.fillRect(0, 0, 1000, 540);
+    for (let j = 0; j < 34; j++) {
+      const x = random() * 1000, y = random() * 500, radius = 10 + random() * 65;
+      const halo = ctx.createRadialGradient(x, y, 1, x, y, radius);
+      halo.addColorStop(0, '#fff1ca65');
+      halo.addColorStop(1, '#fff1ca00');
+      ctx.fillStyle = halo;
+      ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    }
+    function ellipse(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const [x, y, scale, flip] of [[300 + i * 23, 247 - i * 6, .91, 1], [635 - i * 13, 231 + i * 10, .98, -1]]) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale * flip, scale);
+      ellipse(0, 21, 90, 122, hair);
+      ellipse(7, 290, 171, 180, flip === 1 ? suit : dark);
+      ellipse(0, 113, 43, 53, skin);
+      ellipse(1, 10, 66, 92, skin);
+      ellipse(-15, -62, 67, 33, hair);
+      ctx.fillStyle = hair;
+      ctx.beginPath();
+      ctx.moveTo(-81, -32);
+      ctx.quadraticCurveTo(-45, -67, 57, -59);
+      ctx.quadraticCurveTo(7, -19, -57, -7);
+      ctx.quadraticCurveTo(-68, 15, -70, 37);
+      ctx.closePath();
+      ctx.fill();
+      ellipse(-26, 7, 5, 4, hair);
+      ellipse(26, 8, 5, 4, hair);
+      ctx.strokeStyle = '#703f41';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-13, 39);
+      ctx.quadraticCurveTo(3, 57, 19, 39);
+      ctx.stroke();
+      sparkle(ctx, 57, 61, 11, glow);
+      ctx.restore();
+    }
+    return canvas;
+  });
+}
+
+const heroSlots = samplePhotos().map(photo => ({ photo, crop: newCrop() }));
+function drawHero(index) {
+  const canvas = all('.hero-print')[index];
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(.2, 0, 0, .2, 0, 0);
+  drawPrint(ctx, index, THEMES[index].defaultPaper, heroSlots, true);
+}
+
+function drawFrameChoices(index) {
+  const canvas = $('themes').children[index].querySelector('canvas');
+  const theme = THEMES[index];
+  const paper = state.theme === index ? state.paper : theme.defaultPaper;
+  const frame = frameArt(index, paper, true);
+  canvas.getContext('2d').drawImage(frame, 0, 0, canvas.width, canvas.height);
+}
+
+function status(id, message = '') {
+  $(id).textContent = message;
+}
+
+function button(label, title, action) {
+  const control = document.createElement('button');
+  control.className = 'button small';
+  control.textContent = label;
+  if (title) control.setAttribute('aria-label', title);
+  control.addEventListener('click', action);
+  return control;
+}
+
+function disposePhoto(photo) {
+  if (!photo) return;
+  photo.width = photo.height = 1;
+}
+
+function updateReview() {
+  const previousFocus = document.activeElement;
+  const focusSlot = previousFocus.closest('.slot')?.dataset.slot;
+  const focusLabel = previousFocus.getAttribute('aria-label');
+  const fragment = document.createDocumentFragment();
+  state.slots.forEach((slot, index) => {
+    const number = index + 1;
+    const row = document.createElement('article');
+    row.className = 'slot';
+    row.dataset.slot = index;
+    const image = document.createElement('div');
+    image.className = 'slot-image';
+    if (slot.photo) {
+      const canvas = makeCanvas(280, 210);
+      const ctx = canvas.getContext('2d');
+      cover(ctx, slot.photo, { x: 0, y: 0, w: 280, h: 210 }, newCrop());
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', 'Photo ' + number + ' thumbnail');
+      image.append(canvas);
+    } else {
+      const numeral = document.createElement('span');
+      numeral.textContent = String(number).padStart(2, '0');
+      numeral.setAttribute('aria-hidden', 'true');
+      image.append(numeral);
+    }
+    const detail = document.createElement('div');
+    const heading = document.createElement('h3');
+    heading.textContent = 'Photo ' + number;
+    const actions = document.createElement('div');
+    actions.className = 'slot-actions';
+    const retake = stream && state.mode === 'live'
+      ? () => startSequence([index], true)
+      : () => openPicker('native-input', index);
+    actions.append(
+      button(slot.photo ? 'Retake' : 'Take photo', (slot.photo ? 'Retake' : 'Take') + ' photo ' + number, retake),
+      button(slot.photo ? 'Replace' : 'Choose', (slot.photo ? 'Replace' : 'Choose') + ' photo ' + number + ' from library', () => openPicker('library-input', index))
+    );
+    if (slot.photo) {
+      if (index > 0) actions.append(button('Move up', 'Move photo ' + number + ' up', () => movePhoto(index, index - 1)));
+      if (index < 2) actions.append(button('Move down', 'Move photo ' + number + ' down', () => movePhoto(index, index + 1)));
+      actions.append(button('Remove', 'Remove photo ' + number, () => {
+        replaceSlot(index, null);
+        status('capture-status', 'Photo ' + number + ' removed.');
+      }));
+    }
+    all('button', actions).forEach(control => { control.disabled = slot.busy || Boolean(sequence); });
+    detail.append(heading, actions);
+    row.append(image, detail);
+    fragment.append(row);
+  });
+  $('slots').replaceChildren(fragment);
+  const ready = state.slots.every(slot => slot.photo && !slot.busy);
+  $('next').disabled = !ready || Boolean(sequence);
+  if (focusSlot !== undefined) {
+    const controls = all('.slot[data-slot="' + focusSlot + '"] button');
+    (controls.find(control => control.getAttribute('aria-label') === focusLabel && !control.disabled)
+      || controls.find(control => !control.disabled))?.focus({ preventScroll: true });
+  }
+}
+
+function replaceSlot(index, photo) {
+  disposePhoto(state.slots[index].photo);
+  state.slots[index] = { photo, crop: newCrop(), busy: false };
+  updateReview();
+}
+
+function movePhoto(from, to) {
+  if (sequence || state.slots.some(slot => slot.busy)) return;
+  [state.slots[from], state.slots[to]] = [state.slots[to], state.slots[from]];
+  updateReview();
+  const moved = $('slots').children[to];
+  moved.querySelector('button')?.focus({ preventScroll: true });
+  status('capture-status', 'Photo moved to slot ' + (to + 1) + '.');
+}
+
+const pickers = new Map();
+function openPicker(id, index, fromCustomize = false) {
+  const input = $(id);
+  input.value = '';
+  pickers.set(input, { index, fromCustomize, session: state.session });
+  input.click();
+}
+
+function imageFromURL(url) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = url;
+  });
+}
+
+function resizePhoto(image, width, height) {
+  if (!(width > 0 && height > 0)) throw new Error('Empty image');
+  const scale = Math.min(1, MAX_PHOTO_SIDE / Math.max(width, height));
+  const photo = makeCanvas(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)));
+  const ctx = photo.getContext('2d', { alpha: false });
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, 0, 0, photo.width, photo.height);
+  return photo;
+}
+
+async function handleFile(input) {
+  const request = pickers.get(input);
+  pickers.delete(input);
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file || !request || request.session !== state.session) return;
+  const { index, session, fromCustomize } = request;
+  const slot = state.slots[index];
+  slot.busy = true;
+  const message = fromCustomize ? outputStatus : text => status('capture-status', text);
+  message('Opening photo ' + (index + 1) + '…');
+  updateReview();
+  if (fromCustomize) updateOutputControls();
+  const url = URL.createObjectURL(file);
+  try {
+    const image = await imageFromURL(url);
+    if (session !== state.session || state.slots[index] !== slot) return;
+    const photo = resizePhoto(image, image.naturalWidth, image.naturalHeight);
+    replaceSlot(index, photo);
+    message('Photo ' + (index + 1) + ' ready.');
+    if (state.screen === 'customize') {
+      selectCrop(index);
+      requestComposition();
+    }
+  } catch {
+    if (session === state.session) message('This image could not be opened. Choose a JPEG, PNG or a photo Safari can open.');
+  } finally {
+    URL.revokeObjectURL(url);
+    if (session === state.session) {
+      slot.busy = false;
+      updateReview();
+      updateOutputControls();
+    }
+  }
+}
+
+let stream = null;
+let cameraVersion = 0;
+let cameraLoading = false;
+let sequence = null;
+
+function cameraControls() {
+  $('video').hidden = !stream;
+  $('camera-empty').hidden = Boolean(stream);
+  $('enable-camera').hidden = Boolean(stream);
+  $('enable-camera').disabled = cameraLoading;
+  $('enable-camera').textContent = cameraLoading ? 'Opening camera…' : 'Enable camera';
+  $('shoot').hidden = !stream || Boolean(sequence);
+  $('shoot').disabled = state.slots.some(slot => slot.busy);
+  $('flip').hidden = !stream || Boolean(sequence);
+  $('cancel-shoot').hidden = !sequence;
+  $('duration').disabled = Boolean(sequence);
+}
+
+function cancelSequence(message = '') {
+  if (!sequence) return;
+  sequence.controller.abort();
+  sequence = null;
+  $('countdown').hidden = true;
+  cameraControls();
+  updateReview();
+  status('camera-status', message);
+}
+
+function stopCamera() {
+  cameraVersion++;
+  cameraLoading = false;
+  cancelSequence();
+  const video = $('video');
+  const active = stream || video.srcObject;
+  stream = null;
+  active?.getTracks().forEach(track => track.stop());
+  video.pause();
+  video.srcObject = null;
+  cameraControls();
+}
+
+function chooseMode(mode) {
+  state.mode = mode;
+  if (mode !== 'live') stopCamera();
+  $('camera-panel').hidden = mode !== 'live';
+  $('capture-grid').classList.toggle('manual', mode === 'manual');
+  $('live-mode').setAttribute('aria-pressed', mode === 'live');
+  $('manual-mode').setAttribute('aria-pressed', mode === 'manual');
+  updateReview();
+}
+
+function cameraError(error) {
+  if (error.name === 'NotAllowedError' || error.name === 'SecurityError') return 'Camera access was blocked. Allow camera access in your browser settings, or use Camera or library.';
+  if (error.name === 'NotFoundError' || error.name === 'OverconstrainedError') return 'This camera is unavailable. Try Camera or library.';
+  return 'The camera could not start. Try again or use Camera or library.';
+}
+
+async function enableCamera(direction = state.facing, switching = false) {
+  if (cameraLoading || state.screen !== 'capture' || state.mode !== 'live') return;
+  if (!navigator.mediaDevices?.getUserMedia) {
+    status('camera-status', 'Live camera needs HTTPS or localhost and a supported browser. Use Camera or library.');
+    return;
+  }
+  stopCamera();
+  const version = cameraVersion;
+  cameraLoading = true;
+  status('camera-status', '');
+  cameraControls();
+  let opened;
+  try {
+    opened = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: switching ? { exact: direction } : { ideal: direction }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+    });
+    if (version !== cameraVersion || document.hidden) {
+      opened.getTracks().forEach(track => track.stop());
+      return;
+    }
+    const video = $('video');
+    video.srcObject = opened;
+    await video.play();
+    if (version !== cameraVersion || document.hidden) {
+      opened.getTracks().forEach(track => track.stop());
+      if (video.srcObject === opened) video.srcObject = null;
+      return;
+    }
+    stream = opened;
+    const track = stream.getVideoTracks()[0];
+    state.facing = track.getSettings().facingMode || direction;
+    video.classList.toggle('mirrored', state.facing === 'user');
+    track.addEventListener('ended', () => {
+      if (stream !== opened) return;
+      stopCamera();
+      updateReview();
+      status('camera-status', 'The camera was interrupted. Enable it again or use Camera or library.');
+    });
+  } catch (error) {
+    opened?.getTracks().forEach(track => track.stop());
+    if (version === cameraVersion) {
+      $('video').srcObject = null;
+      if (switching) {
+        cameraLoading = false;
+        await enableCamera(state.facing);
+        if (stream) status('camera-status', 'The other camera is unavailable on this device.');
+      } else {
+        status('camera-status', cameraError(error));
+      }
+    }
+  } finally {
+    if (version === cameraVersion) {
+      cameraLoading = false;
+      cameraControls();
+      updateReview();
+    }
+  }
+}
+
+function pause(ms, signal) {
+  return new Promise(resolve => {
+    if (signal.aborted) { resolve(false); return; }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', cancel);
+      resolve(true);
+    }, ms);
+    function cancel() {
+      clearTimeout(timer);
+      resolve(false);
+    }
+    signal.addEventListener('abort', cancel, { once: true });
+  });
+}
+
+async function startSequence(indices, retake = false) {
+  const video = $('video');
+  if (sequence || !stream || state.slots.some(slot => slot.busy)) return;
+  if (video.readyState < 2 || !video.videoWidth) {
+    status('camera-status', 'The camera is still starting. Try again in a moment.');
+    return;
+  }
+  if (!retake && state.slots.some(slot => slot.photo) && !confirm('Replace your current photos with a new set?')) return;
+  const current = { controller: new AbortController() };
+  sequence = current;
+  const signal = current.controller.signal;
+  const countdown = $('countdown');
+  const label = countdown.querySelector('span');
+  const number = countdown.querySelector('strong');
+  cameraControls();
+  updateReview();
+  const first = Number($('duration').value);
+  try {
+    for (const [position, index] of indices.entries()) {
+      const seconds = position === 0 ? first : TIMING.gap;
+      const progress = 'Photo ' + (index + 1) + ' of 3';
+      status('camera-status', progress + ' · Get ready');
+      label.textContent = progress;
+      countdown.hidden = false;
+      const deadline = performance.now() + seconds * 1000;
+      for (let tick = seconds; tick > 0; tick--) {
+        number.textContent = tick;
+        const step = deadline - performance.now() - (tick - 1) * 1000;
+        if (!await pause(Math.max(0, step), signal)) return;
+      }
+      if (video.readyState < 2 || !video.videoWidth) throw new Error('Camera interrupted');
+      const photo = resizePhoto(video, video.videoWidth, video.videoHeight);
+      replaceSlot(index, photo);
+      countdown.hidden = true;
+      const flash = $('flash');
+      flash.classList.remove('active');
+      void flash.offsetWidth;
+      flash.classList.add('active');
+    }
+    status('camera-status', retake ? 'Photo updated.' : 'Review your photos, then choose Next.');
+  } catch {
+    status('camera-status', 'Capture was interrupted. Try again or add photos through Camera or library.');
+  } finally {
+    if (sequence === current) {
+      sequence = null;
+      countdown.hidden = true;
+      cameraControls();
+      updateReview();
+    }
+  }
+}
+
+function outputStatus(message = '') {
+  all('.output-status').forEach(node => { node.textContent = message; });
+}
+
+function releaseOutput() {
+  if (!output) return;
+  for (const id of ['print-image', 'final-preview', 'save-preview']) $(id).removeAttribute('src');
+  $('download').removeAttribute('href');
+  URL.revokeObjectURL(output.url);
+  output = null;
+}
+
+function updateOutputControls() {
+  const usable = Boolean(output?.ready && output.version === renderVersion && !state.slots.some(slot => slot.busy));
+  all('.save-action').forEach(control => { control.disabled = !usable || printing; });
+  all('.print-action').forEach(control => { control.disabled = !usable || printing; });
+  all('.print-done').forEach(control => { control.hidden = !printing; });
+  $('back').disabled = printing;
+  $('replace').disabled = printing || state.slots[state.selected].busy;
+  $('exit').disabled = printing;
+  $('new-session').disabled = printing;
+}
+
+function selectCrop(index) {
+  state.selected = index;
+  const zoom = state.slots[index].crop.zoom;
+  $('zoom').value = zoom;
+  $('zoom-value').value = Math.round(zoom * 100) + '%';
+  all('[data-crop]').forEach(control => control.setAttribute('aria-pressed', Number(control.dataset.crop) === index));
+  updateCropOutline();
+  updateOutputControls();
+}
+
+function positionOverlay(node, rect) {
+  node.style.left = rect.x / WIDTH * 100 + '%';
+  node.style.top = rect.y / HEIGHT * 100 + '%';
+  node.style.width = rect.w / WIDTH * 100 + '%';
+  node.style.height = rect.h / HEIGHT * 100 + '%';
+}
+
+function updateCropOutline() {
+  positionOverlay($('crop-outline'), photoRect(THEMES[state.theme], state.selected));
+  $('crop-outline').hidden = !state.slots[state.selected].photo;
+}
+
+function updatePaperControls() {
+  $('original').setAttribute('aria-pressed', state.paper === 'original');
+  $('white').setAttribute('aria-pressed', state.paper === 'white');
+  const note = state.paper === 'white' && THEMES[state.theme].white.note;
+  $('paper-note').hidden = !note;
+  $('paper-note').textContent = note || '';
+  all('.theme').forEach((control, index) => control.setAttribute('aria-pressed', index === state.theme));
+}
+
+function chooseTheme(index) {
+  if (printing || index === state.theme) return;
+  const previous = state.theme;
+  state.theme = index;
+  state.paper = THEMES[index].defaultPaper;
+  drawFrameChoices(previous);
+  drawFrameChoices(index);
+  updatePaperControls();
+  updateCropOutline();
+  updateGuides();
+  requestComposition();
+}
+
+function choosePaper(paper) {
+  if (printing || paper === state.paper) return;
+  state.paper = paper;
+  updatePaperControls();
+  requestComposition();
+  // Update the thumbnail in the same frame so the print preview paints first.
+  requestAnimationFrame(() => drawFrameChoices(state.theme));
+}
+
+function updateGuides() {
+  $('safe-overlay').hidden = !demo || !$('safe-guide').checked;
+  all('.slot-guide').forEach(guide => guide.remove());
+  if (!demo || !$('slot-guide').checked) return;
+  const theme = THEMES[state.theme];
+  for (const index of theme.y.keys()) {
+    const guide = document.createElement('div');
+    guide.className = 'guide slot-guide';
+    positionOverlay(guide, photoRect(theme, index));
+    $('preview-wrap').append(guide);
+  }
+}
+
+function requestComposition() {
+  if (printing) return;
+  renderVersion++;
+  clearTimeout(exportTimer);
+  updateOutputControls();
+  if (!renderFrame) renderFrame = requestAnimationFrame(paintComposition);
+}
+
+function paintComposition() {
+  renderFrame = 0;
+  if (state.screen !== 'customize') return;
+  composition ??= makeCanvas();
+  const version = renderVersion;
+  drawPrint(composition.getContext('2d'), state.theme, state.paper, state.slots);
+  $('preview').getContext('2d').drawImage(composition, 0, 0);
+  exportTimer = setTimeout(() => prepareOutput(version), 220);
+}
+
+function fileName() {
+  const now = new Date();
+  const pad = value => String(value).padStart(2, '0');
+  return 'TPC-Youth-Formal-2026-' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate())
+    + '-' + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds()) + '.png';
+}
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+// Canvas encoders can label PNGs as 96 DPI. Replace the optional pHYs
+// metadata so software that honors density opens this file at 4 × 6 inches.
+async function withPrintDensity(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const view = new DataView(bytes.buffer);
+  const chunk = new Uint8Array(21);
+  const out = new DataView(chunk.buffer);
+  out.setUint32(0, 9);
+  chunk.set([112, 72, 89, 115], 4); // pHYs
+  out.setUint32(8, 11811);
+  out.setUint32(12, 11811);
+  chunk[16] = 1;
+  out.setUint32(17, crc32(chunk.subarray(4, 17)));
+  const parts = [bytes.subarray(0, 33), chunk];
+  for (let offset = 33; offset < bytes.length;) {
+    const end = offset + 12 + view.getUint32(offset);
+    const type = view.getUint32(offset + 4);
+    if (type !== 0x70485973) parts.push(bytes.subarray(offset, end));
+    offset = end;
+  }
+  return new Blob(parts, { type: 'image/png' });
+}
+
+function loadPrintImage(image, url) {
+  return new Promise((resolve, reject) => {
+    image.onload = () => {
+      image.onload = image.onerror = null;
+      if (typeof image.decode === 'function') image.decode().then(resolve, resolve);
+      else resolve();
+    };
+    image.onerror = () => {
+      image.onload = image.onerror = null;
+      reject(new Error('Unable to load PNG'));
+    };
+    image.src = url;
+  });
+}
+
+async function prepareOutput(version) {
+  if (version !== renderVersion || state.screen !== 'customize') return;
+  if (!state.slots.every(slot => slot.photo)) return;
+  outputStatus('Preparing your full-resolution photo…');
+  try {
+    const raw = await new Promise(resolve => composition.toBlob(resolve, 'image/png'));
+    if (!raw) throw new Error('Unable to encode PNG');
+    const blob = await withPrintDensity(raw);
+    if (version !== renderVersion || state.screen !== 'customize') return;
+    releaseOutput();
+    const prepared = { blob, version, url: URL.createObjectURL(blob), name: fileName(), ready: false };
+    output = prepared;
+    await loadPrintImage($('print-image'), prepared.url);
+    if (output !== prepared || version !== renderVersion || state.screen !== 'customize') return;
+    prepared.ready = true;
+    outputStatus('');
+  } catch {
+    if (version !== renderVersion) return;
+    releaseOutput();
+    outputStatus('The photo could not be prepared. Try changing the frame or background.');
+  } finally {
+    updateOutputControls();
+  }
+}
+
+function previewPoint(event) {
+  const bounds = $('preview').getBoundingClientRect();
+  return { x: (event.clientX - bounds.left) / bounds.width * WIDTH, y: (event.clientY - bounds.top) / bounds.height * HEIGHT };
+}
+
+function moveCrop(index, dx, dy) {
+  const slot = state.slots[index];
+  if (!slot.photo || printing) return;
+  const rect = photoRect(THEMES[state.theme], index);
+  const size = cropSize(slot.photo, rect, slot.crop.zoom);
+  if (size.w - rect.w > .01) slot.crop.x = clamp(slot.crop.x + 2 * dx / (size.w - rect.w), -1, 1);
+  if (size.h - rect.h > .01) slot.crop.y = clamp(slot.crop.y + 2 * dy / (size.h - rect.h), -1, 1);
+  requestComposition();
+}
+
+let printing = false;
+let printLeft = false;
+let printStarted = 0;
+let printPromptTimer;
+
+function finishPrint() {
+  if (!printing) return;
+  printing = false;
+  clearTimeout(printPromptTimer);
+  outputStatus('');
+  if (output?.ready) {
+    $('final-preview').src = output.url;
+    if (state.screen !== 'complete') showScreen('complete');
+  }
+  updateOutputControls();
+}
+
+function printPhoto() {
+  if (printing || !output?.ready || output.version !== renderVersion) return;
+  if (typeof window.print !== 'function') {
+    outputStatus('Printing is unavailable in this browser. Use Save Photo to keep the PNG.');
+    return;
+  }
+  printing = true;
+  printLeft = false;
+  printStarted = performance.now();
+  outputStatus('');
+  updateOutputControls();
+  all('.print-done').forEach(control => { control.hidden = true; });
+  try {
+    // The PNG is decoded already. Keep print() inside the tap event.
+    window.print();
+    if (printing) printPromptTimer = setTimeout(() => {
+      all('.print-done').forEach(control => { control.hidden = false; });
+    }, 1300);
+  } catch {
+    printing = false;
+    updateOutputControls();
+    outputStatus('The print dialog could not open. Use Save Photo to keep the PNG.');
+  }
+}
+
+function showSave() {
+  if (!output?.ready || printing) return;
+  const dialog = $('save-dialog');
+  $('save-preview').src = output.url;
+  $('download').href = output.url;
+  $('download').download = output.name;
+  status('save-status');
+  $('share').hidden = !shareFile();
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open', '');
+}
+
+function closeSave() {
+  const dialog = $('save-dialog');
+  if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+  else dialog.removeAttribute('open');
+}
+
+function shareFile() {
+  if (!output?.ready || !navigator.share || !navigator.canShare || typeof File !== 'function') return null;
+  const file = new File([output.blob], output.name, { type: 'image/png' });
+  return navigator.canShare({ files: [file] }) ? file : null;
+}
+
+async function sharePhoto() {
+  const file = shareFile();
+  if (!file) return;
+  try {
+    await navigator.share({ files: [file], title: 'TPC Youth Formal 2026' });
+  } catch (error) {
+    if (error.name !== 'AbortError') status('save-status', 'Sharing could not open. Download the PNG or touch and hold the image.');
+  }
+}
+
+async function keepAwake() {
+  if (!navigator.wakeLock || wakeRequest || wakeLock || document.hidden || state.screen === 'welcome') return;
+  wakeRequest = true;
+  const session = state.session;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (session !== state.session || document.hidden || state.screen === 'welcome') {
+      await lock.release();
+      return;
+    }
+    wakeLock = lock;
+    lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; }, { once: true });
+  } catch {
+    // Wake lock availability can change with visibility or power state.
+  } finally {
+    wakeRequest = false;
+    if (session !== state.session && state.screen !== 'welcome') keepAwake();
+  }
+}
+
+function showScreen(name) {
+  if (state.screen === 'capture' && name !== 'capture') stopCamera();
+  state.screen = name;
+  $('exit').hidden = name === 'welcome' || name === 'complete';
+  $('welcome').hidden = name !== 'welcome';
+  $('workflow').hidden = name === 'welcome';
+  ['capture', 'customize', 'complete'].forEach(screen => { $(screen).hidden = name !== screen; });
+  const current = ['capture', 'customize', 'complete'].indexOf(name);
+  all('.steps li').forEach((step, index) => {
+    if (index === current) step.setAttribute('aria-current', 'step');
+    else step.removeAttribute('aria-current');
+  });
+  if (name === 'capture') chooseMode(state.mode);
+  if (name === 'customize') {
+    updatePaperControls();
+    selectCrop(state.selected);
+    updateGuides();
+    requestComposition();
+  }
+  window.scrollTo(0, 0);
+  $(name).querySelector('h1').focus({ preventScroll: true });
+  keepAwake();
+}
+
+function resetSession() {
+  if (printing) return;
+  if (state.screen !== 'complete' && (sequence || state.slots.some(slot => slot.photo || slot.busy))
+      && !confirm('End this session and clear your photos?')) return;
+  clearSession();
+  showScreen('welcome');
+}
+
+function clearSession() {
+  state.session++;
+  renderVersion++;
+  cancelAnimationFrame(renderFrame);
+  renderFrame = 0;
+  clearTimeout(exportTimer);
+  stopCamera();
+  state.slots.forEach(slot => disposePhoto(slot.photo));
+  if (composition) disposePhoto(composition);
+  composition = null;
+  $('preview').getContext('2d').clearRect(0, 0, WIDTH, HEIGHT);
+  const previousTheme = state.theme;
+  Object.assign(state, { slots: newSlots(), theme: 0, paper: THEMES[0].defaultPaper, selected: 0, mode: 'live', facing: 'user' });
+  drawFrameChoices(previousTheme);
+  drawFrameChoices(0);
+  pickers.clear();
+  drag = null;
+  releaseOutput();
+  closeSave();
+  $('native-input').value = $('library-input').value = '';
+  $('duration').value = TIMING.first;
+  status('camera-status');
+  status('capture-status');
+  outputStatus('');
+  wakeLock?.release().catch(() => {});
+  wakeLock = null;
+  updateReview();
+  updateOutputControls();
+}
+
+function loadDemo() {
+  if (printing || (state.screen !== 'complete' && state.slots.some(slot => slot.photo || slot.busy)
+      && !confirm('Replace this session with demo photos?'))) return;
+  clearSession();
+  state.slots = samplePhotos().map(photo => ({ photo, crop: newCrop(), busy: false }));
+  state.mode = 'manual';
+  updateReview();
+  showScreen('customize');
+}
+
+function initialize() {
+  THEMES.forEach((theme, index) => {
+    const selector = button('', theme.name, () => chooseTheme(index));
+    selector.className = 'button theme';
+    const canvas = makeCanvas(150, 225);
+    canvas.setAttribute('aria-hidden', 'true');
+    const name = document.createElement('span');
+    name.textContent = theme.name;
+    selector.append(canvas, name);
+    $('themes').append(selector);
+    drawFrameChoices(index);
+    drawHero(index);
+  });
+  loadFrames();
+  $('demo').hidden = !demo;
+  $('duration').value = TIMING.first;
+  $('start').onclick = () => showScreen('capture');
+  $('exit').onclick = $('new-session').onclick = resetSession;
+  $('live-mode').onclick = () => chooseMode('live');
+  $('manual-mode').onclick = () => chooseMode('manual');
+  $('enable-camera').onclick = () => enableCamera();
+  $('flip').onclick = () => enableCamera(state.facing === 'user' ? 'environment' : 'user', true);
+  $('shoot').onclick = () => startSequence([0, 1, 2]);
+  $('cancel-shoot').onclick = () => cancelSequence('Countdown cancelled. Captured photos are available to review.');
+  $('next').onclick = () => showScreen('customize');
+  $('back').onclick = () => showScreen('capture');
+  $('original').onclick = () => choosePaper('original');
+  $('white').onclick = () => choosePaper('white');
+  $('replace').onclick = () => openPicker('library-input', state.selected, true);
+  $('reset-crop').onclick = () => {
+    if (printing) return;
+    state.slots[state.selected].crop = newCrop();
+    selectCrop(state.selected);
+    requestComposition();
+  };
+  $('zoom').oninput = event => {
+    if (printing) return;
+    state.slots[state.selected].crop.zoom = Number(event.target.value);
+    selectCrop(state.selected);
+    requestComposition();
+  };
+  all('[data-crop]').forEach(control => { control.onclick = () => selectCrop(Number(control.dataset.crop)); });
+  for (const id of ['native-input', 'library-input']) $(id).onchange = () => handleFile($(id));
+  $('load-demo').onclick = loadDemo;
+  $('safe-guide').onchange = $('slot-guide').onchange = updateGuides;
+  $('share').onclick = sharePhoto;
+  $('close-save').onclick = closeSave;
+  all('.print-action').forEach(control => { control.onclick = printPhoto; });
+  all('.print-done').forEach(control => { control.onclick = finishPrint; });
+  all('.save-action').forEach(control => { control.onclick = showSave; });
+
+  const preview = $('preview');
+  preview.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || printing) return;
+    const point = previewPoint(event);
+    const theme = THEMES[state.theme];
+    const index = theme.y.findIndex(y => point.y >= y && point.y <= y + theme.height
+      && point.x >= theme.x && point.x <= theme.x + theme.width);
+    if (index < 0) return;
+    selectCrop(index);
+    drag = { id: event.pointerId, index, point };
+    preview.setPointerCapture(event.pointerId);
+  });
+  preview.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    const point = previewPoint(event);
+    moveCrop(drag.index, point.x - drag.point.x, point.y - drag.point.y);
+    drag.point = point;
+  });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    preview.addEventListener(event, () => { drag = null; });
+  }
+  preview.addEventListener('keydown', event => {
+    const offsets = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] };
+    if (!offsets[event.key]) return;
+    event.preventDefault();
+    moveCrop(state.selected, ...offsets[event.key]);
+  });
+
+  // Browsers signal print dismissal using different combinations of these events.
+  window.addEventListener('afterprint', finishPrint);
+  const printMedia = matchMedia('print');
+  const printMediaChanged = event => { if (!event.matches) finishPrint(); };
+  if (printMedia.addEventListener) printMedia.addEventListener('change', printMediaChanged);
+  else printMedia.addListener(printMediaChanged);
+  window.addEventListener('blur', () => { if (printing) printLeft = true; });
+  window.addEventListener('focus', () => {
+    if (printing && printLeft && performance.now() - printStarted > 450 && !printMedia.matches) finishPrint();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (printing) printLeft = true;
+      if (state.screen === 'capture' && (stream || cameraLoading)) {
+        stopCamera();
+        updateReview();
+        status('camera-status', 'The camera paused while the booth was out of view. Enable it to continue.');
+      }
+    } else {
+      if (printing && printLeft && !printMedia.matches) finishPrint();
+      keepAwake();
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    stopCamera();
+    if (state.screen === 'capture') updateReview();
+  });
+}
+
+initialize();
+</script>
+</body>
+</html>
