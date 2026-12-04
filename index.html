@@ -78,12 +78,13 @@ img,video,canvas{display:block;max-width:100%}
 .capture-grid.manual .slot-image{margin-bottom:8px}
 .capture-grid.manual .slot + .slot{border-top:0}
 .viewfinder{position:relative;overflow:hidden;display:grid;place-items:center;aspect-ratio:4/3;background:radial-gradient(ellipse at 50% 33%,#392b39,#0c0a0f 76%);border:1px solid var(--line);border-radius:11px}
-.viewfinder video{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.viewfinder.live{aspect-ratio:var(--camera-ratio);width:min(100%,calc(var(--camera-ratio) * 56vh));margin-inline:auto;border-radius:0}
+.viewfinder video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
 .viewfinder video.mirrored{transform:scaleX(-1)}
 .camera-empty{text-align:center;color:var(--muted);padding:16px}
 .camera-empty .icon{width:44px;height:44px;color:var(--gold);margin-bottom:4px}
-.countdown{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#100c1480;color:white;font-weight:750;text-shadow:0 2px 12px #000;pointer-events:none}
-.countdown strong{font:clamp(5rem,15vw,9rem)/1 var(--serif)}
+.countdown{display:flex;align-items:center;justify-content:center;gap:12px;min-height:46px;color:var(--gold);font-weight:750}
+.countdown strong{font:2.5rem/1 var(--serif)}
 .flash{position:absolute;inset:0;background:white;opacity:0;pointer-events:none}
 .flash.active{animation:shutter .26s ease-out}
 @keyframes shutter{0%{opacity:.84}100%{opacity:0}}
@@ -104,11 +105,8 @@ select{min-height:44px;border:1px solid var(--line);border-radius:7px;background
 .preview-panel{text-align:center;padding:15px}
 .preview-wrap{margin:0 auto;position:relative;width:min(100%,350px);aspect-ratio:2/3;box-shadow:0 8px 27px #08060acc;background:#0c0a0d}
 .preview-wrap canvas,.preview-wrap img{width:100%;height:100%}
-#preview{touch-action:none;cursor:grab}
-#preview:active{cursor:grabbing}
 .guide{position:absolute;pointer-events:none;inset:3%;border:1px dashed #31ead9}
 .guide.slot-guide{inset:auto;border:1px dashed #ff8fce}
-.crop-outline{position:absolute;pointer-events:none;border:1px solid #ffe0a6;border-radius:4%;box-shadow:0 0 0 1px #20130d9c}
 .preview-panel .hint{margin-top:10px}
 .controls{display:grid;gap:12px}
 .controls h2{font:700 1rem/1.5 var(--sans);letter-spacing:0;margin-bottom:8px}
@@ -118,9 +116,6 @@ select{min-height:44px;border:1px solid var(--line);border-radius:7px;background
 .theme span{display:grid;place-content:center;min-height:2.4em}
 .swatch{width:23px;aspect-ratio:2/3;border:2px double #b9924b;border-radius:2px;background:#16101a}
 .swatch.white{background:#fff}
-.zoom{display:flex;align-items:center;gap:10px;margin:9px 0}
-.zoom input{width:100%;min-width:45px;height:44px;accent-color:var(--gold)}
-.crop-actions{margin-top:6px}
 .hint{font-size:.87rem}
 #complete .preview-wrap{width:min(100%,300px)}
 .complete-panel{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
@@ -213,12 +208,12 @@ dialog img{width:auto;max-height:44vh;margin:12px auto}
       </div>
       <div class="capture-grid" id="capture-grid">
         <div class="panel" id="camera-panel">
-          <div class="viewfinder">
+          <div class="viewfinder" id="viewfinder">
             <video id="video" autoplay muted playsinline hidden></video>
             <div class="camera-empty" id="camera-empty"><svg class="icon" aria-hidden="true"><use href="#camera-icon"/></svg><p id="camera-hint">Enable camera to see your live preview.</p></div>
-            <div class="countdown" id="countdown" hidden><strong></strong><span></span></div>
             <div class="flash" id="flash" aria-hidden="true"></div>
           </div>
+          <div class="countdown" id="countdown" hidden><strong></strong><span></span></div>
           <div class="actions camera-controls">
             <button class="button primary" id="enable-camera">Enable camera</button>
             <button class="button primary" id="shoot" hidden>Take three photos</button>
@@ -239,16 +234,14 @@ dialog img{width:auto;max-height:44vh;margin:12px auto}
       <input type="file" id="library-input" accept="image/*" hidden>
     </section>
     <section id="customize" hidden>
-      <div class="stage-head"><h1 tabindex="-1">Make it yours</h1><p>Choose a frame and adjust your photos for the 4 × 6 print.</p></div>
+      <div class="stage-head"><h1 tabindex="-1">Make it yours</h1><p>Choose a frame for your 4 × 6 print. Every photo is shown in full.</p></div>
       <div class="custom-grid">
         <div class="print-design">
           <div class="panel preview-panel">
             <div class="preview-wrap" id="preview-wrap">
-              <canvas id="preview" width="1200" height="1800" tabindex="0" aria-label="Print preview. Select a photo by tapping it. Drag it or use the arrow keys to reposition it." aria-describedby="crop-hint"></canvas>
-              <div class="crop-outline" id="crop-outline" hidden></div>
+              <canvas id="preview" width="1200" height="1800" role="img" aria-label="Print preview with all three photos shown in full"></canvas>
               <div class="guide" id="safe-overlay" hidden></div>
             </div>
-            <p class="hint" id="crop-hint">Drag a photo to reposition it. Zoom in for more room to move.</p>
           </div>
           <div class="panel"><h2 id="frame-label">Frame</h2><div class="themes" id="themes" role="group" aria-labelledby="frame-label"></div></div>
         </div>
@@ -262,14 +255,12 @@ dialog img{width:auto;max-height:44vh;margin:12px auto}
             <p id="paper-note" class="hint" hidden></p>
           </div>
           <div class="panel">
-            <h2 id="crop-label">Crop a photo</h2>
-            <div class="toggles" id="crop-choices" role="group" aria-labelledby="crop-label">
-              <button class="button small" data-crop="0" aria-pressed="true">Photo 1</button>
-              <button class="button small" data-crop="1" aria-pressed="false">Photo 2</button>
-              <button class="button small" data-crop="2" aria-pressed="false">Photo 3</button>
+            <h2 id="replace-label">Replace a photo</h2>
+            <div class="toggles" role="group" aria-labelledby="replace-label">
+              <button class="button small" data-replace="0" aria-label="Replace photo 1 from library">Photo 1</button>
+              <button class="button small" data-replace="1" aria-label="Replace photo 2 from library">Photo 2</button>
+              <button class="button small" data-replace="2" aria-label="Replace photo 3 from library">Photo 3</button>
             </div>
-            <label class="zoom" for="zoom">Zoom <input type="range" id="zoom" min="1" max="3" step=".02" value="1"><output id="zoom-value" for="zoom">100%</output></label>
-            <div class="actions crop-actions"><button class="button small" id="reset-crop">Reset crop</button><button class="button small" id="replace">Replace photo</button></div>
           </div>
           <div class="actions">
             <button class="button primary print-action" disabled>Print Photo</button>
@@ -320,13 +311,15 @@ const HEIGHT = 1800;
 const TIMING = { first: 5, gap: 5 };
 const MAX_PHOTO_SIDE = 1920;
 
-// Slot geometry uses the 1200 × 1800 output coordinates. Banner points were
+// Each interior is a safe, centered column in the 1200 × 1800 print. The
+// limits and spacing keep the complete photos clear of the frame artwork.
+// Banner points were
 // traced against a 483 × 720 reference of each original and retain the matte
 // behind the original lettering in white mode.
 const THEMES = [
   {
     name: 'Midnight Sparkle', asset: './assets/IMG_2955.webp', style: 'sparkle', defaultPaper: 'original',
-    x: 207, width: 786, height: 378, y: [224, 629, 1034], radius: 24, stroke: 5, ink: '#C9A9DF',
+    interior: { width: 786, top: 224, bottom: 1412, gap: 25 }, stroke: 5, ink: '#C9A9DF',
     paper: '#15101D', trim: '#C9A9DF',
     white: {
       black: 30, shadow: 86, saturation: .22, chroma: 16, matte: [21, 20, 24],
@@ -335,13 +328,13 @@ const THEMES = [
   },
   {
     name: 'Classic Elegance', asset: './assets/IMG_2957.webp', style: 'classic', defaultPaper: 'original',
-    x: 158, width: 884, height: 405, y: [176, 612, 1048], radius: 20, stroke: 4, ink: '#C5A15C',
+    interior: { width: 884, top: 176, bottom: 1453, gap: 29 }, stroke: 4, ink: '#C5A15C',
     paper: '#f4e7ce', trim: '#25324c',
     white: { cream: true, light: 177, warmth: 52, matte: [246, 231, 202], note: 'The navy and gold details stay in place on white.' }
   },
   {
     name: 'Golden Celebration', asset: './assets/IMG_2961.webp', style: 'glitter', defaultPaper: 'original',
-    x: 190, width: 820, height: 391, y: [185, 613, 1041], radius: 30, stroke: 5, ink: '#D4AF37',
+    interior: { width: 820, top: 185, bottom: 1432, gap: 33 }, stroke: 5, ink: '#D4AF37',
     paper: '#141011', trim: '#d9ad5f',
     white: {
       black: 12, shadow: 70, saturation: .21, chroma: 9, matte: [0, 0, 0],
@@ -350,7 +343,7 @@ const THEMES = [
   },
   {
     name: 'Timeless Gold', asset: './assets/IMG_2962.webp', style: 'timeless', defaultPaper: 'white',
-    x: 156, width: 888, height: 420, y: [160, 610, 1060], radius: 26, stroke: 5, ink: '#C9A34E',
+    interior: { width: 888, top: 160, bottom: 1480, gap: 26 }, stroke: 5, ink: '#C9A34E',
     paper: '#151113', trim: '#caa05d',
     white: {
       black: 15, shadow: 74, saturation: .20, chroma: 8, matte: [0, 0, 0],
@@ -359,7 +352,7 @@ const THEMES = [
   },
   {
     name: 'Royal Art Deco', asset: './assets/IMG_2963.webp', style: 'deco', defaultPaper: 'white',
-    x: 292, width: 616, height: 310, y: [388, 725, 1062], radius: 24, stroke: 5, ink: '#C9A34E',
+    interior: { width: 616, top: 388, bottom: 1372, gap: 23 }, stroke: 5, ink: '#C9A34E',
     paper: '#141115', trim: '#cba15d',
     white: {
       black: 14, shadow: 72, saturation: .20, chroma: 8, matte: [0, 0, 0],
@@ -374,15 +367,14 @@ const smooth = (low, high, value) => {
   const t = clamp((value - low) / (high - low), 0, 1);
   return t * t * (3 - 2 * t);
 };
-const newCrop = () => ({ zoom: 1, x: 0, y: 0 });
-const newSlots = () => Array.from({ length: 3 }, () => ({ photo: null, crop: newCrop(), busy: false }));
+const newSlots = () => Array.from({ length: 3 }, () => ({ photo: null, busy: false }));
 const demo = new URLSearchParams(location.search).get('demo') === '1';
 // iPadOS Safari can report a desktop Mac user agent.
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const photosPrintHint = 'Open the saved image in Photos, then tap Share → Print.';
 const saveToPhotosHint = 'Tap Save Photo, then touch and hold the preview to save the image to Photos. ' + photosPrintHint;
-const state = { screen: 'welcome', mode: 'live', slots: newSlots(), theme: 0, paper: THEMES[0].defaultPaper, selected: 0, facing: 'user', session: 0 };
+const state = { screen: 'welcome', mode: 'live', slots: newSlots(), theme: 0, paper: THEMES[0].defaultPaper, facing: 'user', session: 0 };
 const art = THEMES.map(() => ({ source: null, variants: new Map(), thumbnails: new Map() }));
 let composition;
 let output = null;
@@ -391,7 +383,6 @@ let exportTimer;
 let renderFrame;
 let wakeLock;
 let wakeRequest = false;
-let drag = null;
 
 function makeCanvas(width = WIDTH, height = HEIGHT) {
   const canvas = document.createElement('canvas');
@@ -669,20 +660,27 @@ function loadFrames() {
   });
 }
 
-function photoRect(theme, i) {
-  return { x: theme.x, y: theme.y[i], w: theme.width, h: theme.height };
-}
-
-function cropSize(photo, rect, zoom) {
-  const scale = Math.max(rect.w / photo.width, rect.h / photo.height) * zoom;
+function fitPhoto(photo, width, height) {
+  const scale = Math.min(width / photo.width, height / photo.height);
   return { w: photo.width * scale, h: photo.height * scale };
 }
 
-function cover(ctx, photo, rect, crop) {
-  const { w, h } = cropSize(photo, rect, crop.zoom);
-  const x = rect.x + (rect.w - w) * (1 - crop.x) / 2;
-  const y = rect.y + (rect.h - h) * (1 - crop.y) / 2;
-  ctx.drawImage(photo, x, y, w, h);
+function layoutPhotos(theme, slots) {
+  const photos = slots.flatMap(({ photo }) => photo ? [photo] : []);
+  if (!photos.length) return [];
+  const { width, top, bottom, gap } = theme.interior;
+  const border = theme.stroke;
+  const availableHeight = bottom - top;
+  const totalGaps = gap * (photos.length - 1);
+  const maxHeight = (availableHeight - totalGaps) / photos.length - 2 * border;
+  const measured = photos.map(photo => ({ photo, ...fitPhoto(photo, width - 2 * border, maxHeight) }));
+  const usedHeight = measured.reduce((sum, { h }) => sum + h + 2 * border, totalGaps);
+  let y = top + (availableHeight - usedHeight) / 2 + border;
+  return measured.map(({ photo, w, h }) => {
+    const rect = { photo, x: (WIDTH - w) / 2, y, w, h };
+    y += h + 2 * border + gap;
+    return rect;
+  });
 }
 
 function drawPrint(ctx, index, paper, slots, thumbnail = false) {
@@ -692,18 +690,12 @@ function drawPrint(ctx, index, paper, slots, thumbnail = false) {
   const frame = frameArt(index, paper, thumbnail);
   frame.used = performance.now();
   ctx.drawImage(frame, 0, 0, WIDTH, HEIGHT);
-  slots.forEach(({ photo, crop }, i) => {
-    const rect = photoRect(theme, i);
-    ctx.save();
-    rounded(ctx, rect.x, rect.y, rect.w, rect.h, theme.radius);
-    ctx.clip();
-    if (photo) cover(ctx, photo, rect, crop);
-    ctx.restore();
-    ctx.strokeStyle = theme.ink;
-    ctx.lineWidth = theme.stroke;
-    rounded(ctx, rect.x, rect.y, rect.w, rect.h, theme.radius);
-    ctx.stroke();
-  });
+  const border = theme.stroke;
+  for (const { photo, x, y, w, h } of layoutPhotos(theme, slots)) {
+    ctx.fillStyle = theme.ink;
+    ctx.fillRect(x - border, y - border, w + 2 * border, h + 2 * border);
+    ctx.drawImage(photo, x, y, w, h);
+  }
 }
 
 function samplePhotos() {
@@ -767,7 +759,7 @@ function samplePhotos() {
   });
 }
 
-const heroSlots = samplePhotos().map(photo => ({ photo, crop: newCrop() }));
+const heroSlots = samplePhotos().map(photo => ({ photo }));
 function drawHero(index) {
   const canvas = all('.hero-print')[index];
   const ctx = canvas.getContext('2d');
@@ -816,7 +808,8 @@ function updateReview() {
     if (slot.photo) {
       const canvas = makeCanvas(280, 210);
       const ctx = canvas.getContext('2d');
-      cover(ctx, slot.photo, { x: 0, y: 0, w: 280, h: 210 }, newCrop());
+      const { w, h } = fitPhoto(slot.photo, canvas.width, canvas.height);
+      ctx.drawImage(slot.photo, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
       canvas.setAttribute('role', 'img');
       canvas.setAttribute('aria-label', 'Photo ' + number + ' thumbnail');
       image.append(canvas);
@@ -863,7 +856,7 @@ function updateReview() {
 
 function replaceSlot(index, photo) {
   disposePhoto(state.slots[index].photo);
-  state.slots[index] = { photo, crop: newCrop(), busy: false };
+  state.slots[index] = { photo, busy: false };
   updateReview();
 }
 
@@ -893,12 +886,13 @@ function imageFromURL(url) {
   });
 }
 
-function resizePhoto(image, width, height) {
+function resizePhoto(image, width, height, mirror = false) {
   if (!(width > 0 && height > 0)) throw new Error('Empty image');
   const scale = Math.min(1, MAX_PHOTO_SIDE / Math.max(width, height));
   const photo = makeCanvas(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)));
   const ctx = photo.getContext('2d', { alpha: false });
   ctx.imageSmoothingQuality = 'high';
+  if (mirror) ctx.setTransform(-1, 0, 0, 1, photo.width, 0);
   ctx.drawImage(image, 0, 0, photo.width, photo.height);
   return photo;
 }
@@ -923,10 +917,7 @@ async function handleFile(input) {
     const photo = resizePhoto(image, image.naturalWidth, image.naturalHeight);
     replaceSlot(index, photo);
     message('Photo ' + (index + 1) + ' ready.');
-    if (state.screen === 'customize') {
-      selectCrop(index);
-      requestComposition();
-    }
+    if (state.screen === 'customize') requestComposition();
   } catch {
     if (session === state.session) message('This image could not be opened. Choose a JPEG, PNG or a photo Safari can open.');
   } finally {
@@ -944,8 +935,17 @@ let cameraVersion = 0;
 let cameraLoading = false;
 let sequence = null;
 
+function updateViewfinder() {
+  const { videoWidth, videoHeight } = $('video');
+  const live = Boolean(stream && videoWidth && videoHeight);
+  const viewfinder = $('viewfinder');
+  if (live) viewfinder.style.setProperty('--camera-ratio', videoWidth / videoHeight);
+  viewfinder.classList.toggle('live', live);
+}
+
 function cameraControls() {
   $('video').hidden = !stream;
+  updateViewfinder();
   $('camera-empty').hidden = Boolean(stream);
   $('enable-camera').hidden = Boolean(stream);
   $('enable-camera').disabled = cameraLoading;
@@ -996,6 +996,20 @@ function cameraError(error) {
   return 'The camera could not start. Try again or use Camera or library.';
 }
 
+async function useWidestFrontView(track) {
+  try {
+    const minimum = track.getCapabilities?.().zoom?.min;
+    const current = track.getSettings().zoom;
+    // Ask the camera to zoom out only. No software zoom or extra permission.
+    if (Number.isFinite(minimum) && minimum < (current ?? Infinity)
+        && (Number.isFinite(current) || minimum <= 1)) {
+      await track.applyConstraints({ zoom: { exact: minimum } });
+    }
+  } catch {
+    // Safari can provide a working front stream with no adjustable zoom.
+  }
+}
+
 async function enableCamera(direction = state.facing, switching = false) {
   if (cameraLoading || state.screen !== 'capture' || state.mode !== 'live') return;
   if (!navigator.mediaDevices?.getUserMedia) {
@@ -1009,10 +1023,11 @@ async function enableCamera(direction = state.facing, switching = false) {
   cameraControls();
   let opened;
   try {
-    opened = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode: switching ? { exact: direction } : { ideal: direction }, width: { ideal: 1920 }, height: { ideal: 1080 } }
-    });
+    const constraints = { facingMode: switching ? { exact: direction } : { ideal: direction } };
+    if (navigator.mediaDevices.getSupportedConstraints?.().resizeMode) {
+      constraints.resizeMode = { ideal: 'none' };
+    }
+    opened = await navigator.mediaDevices.getUserMedia({ audio: false, video: constraints });
     if (version !== cameraVersion || document.hidden) {
       opened.getTracks().forEach(track => track.stop());
       return;
@@ -1020,14 +1035,16 @@ async function enableCamera(direction = state.facing, switching = false) {
     const video = $('video');
     video.srcObject = opened;
     await video.play();
+    const track = opened.getVideoTracks()[0];
+    const facing = track.getSettings().facingMode || direction;
+    if (facing === 'user' && version === cameraVersion && !document.hidden) await useWidestFrontView(track);
     if (version !== cameraVersion || document.hidden) {
       opened.getTracks().forEach(track => track.stop());
       if (video.srcObject === opened) video.srcObject = null;
       return;
     }
     stream = opened;
-    const track = stream.getVideoTracks()[0];
-    state.facing = track.getSettings().facingMode || direction;
+    state.facing = facing;
     video.classList.toggle('mirrored', state.facing === 'user');
     track.addEventListener('ended', () => {
       if (stream !== opened) return;
@@ -1087,6 +1104,11 @@ async function startSequence(indices, retake = false) {
   const number = countdown.querySelector('strong');
   cameraControls();
   updateReview();
+  const viewfinder = $('viewfinder');
+  const bounds = viewfinder.getBoundingClientRect();
+  if (bounds.top < 0 || bounds.bottom + 60 > window.innerHeight) {
+    viewfinder.scrollIntoView({ block: 'start' });
+  }
   const first = Number($('duration').value);
   try {
     for (const [position, index] of indices.entries()) {
@@ -1102,7 +1124,7 @@ async function startSequence(indices, retake = false) {
         if (!await pause(Math.max(0, step), signal)) return;
       }
       if (video.readyState < 2 || !video.videoWidth) throw new Error('Camera interrupted');
-      const photo = resizePhoto(video, video.videoWidth, video.videoHeight);
+      const photo = resizePhoto(video, video.videoWidth, video.videoHeight, state.facing === 'user');
       replaceSlot(index, photo);
       countdown.hidden = true;
       const flash = $('flash');
@@ -1142,19 +1164,11 @@ function updateOutputControls() {
   all('.print-action').forEach(control => { control.disabled = !usable || printing; });
   all('.print-done').forEach(control => { control.hidden = !printing; });
   $('back').disabled = printing;
-  $('replace').disabled = printing || state.slots[state.selected].busy;
+  all('[data-replace]').forEach(control => {
+    control.disabled = printing || state.slots[Number(control.dataset.replace)].busy;
+  });
   $('exit').disabled = printing;
   $('new-session').disabled = printing;
-}
-
-function selectCrop(index) {
-  state.selected = index;
-  const zoom = state.slots[index].crop.zoom;
-  $('zoom').value = zoom;
-  $('zoom-value').value = Math.round(zoom * 100) + '%';
-  all('[data-crop]').forEach(control => control.setAttribute('aria-pressed', Number(control.dataset.crop) === index));
-  updateCropOutline();
-  updateOutputControls();
 }
 
 function positionOverlay(node, rect) {
@@ -1162,11 +1176,6 @@ function positionOverlay(node, rect) {
   node.style.top = rect.y / HEIGHT * 100 + '%';
   node.style.width = rect.w / WIDTH * 100 + '%';
   node.style.height = rect.h / HEIGHT * 100 + '%';
-}
-
-function updateCropOutline() {
-  positionOverlay($('crop-outline'), photoRect(THEMES[state.theme], state.selected));
-  $('crop-outline').hidden = !state.slots[state.selected].photo;
 }
 
 function updatePaperControls() {
@@ -1186,8 +1195,6 @@ function chooseTheme(index) {
   drawFrameChoices(previous);
   drawFrameChoices(index);
   updatePaperControls();
-  updateCropOutline();
-  updateGuides();
   requestComposition();
 }
 
@@ -1204,11 +1211,10 @@ function updateGuides() {
   $('safe-overlay').hidden = !demo || !$('safe-guide').checked;
   all('.slot-guide').forEach(guide => guide.remove());
   if (!demo || !$('slot-guide').checked) return;
-  const theme = THEMES[state.theme];
-  for (const index of theme.y.keys()) {
+  for (const rect of layoutPhotos(THEMES[state.theme], state.slots)) {
     const guide = document.createElement('div');
     guide.className = 'guide slot-guide';
-    positionOverlay(guide, photoRect(theme, index));
+    positionOverlay(guide, rect);
     $('preview-wrap').append(guide);
   }
 }
@@ -1228,6 +1234,7 @@ function paintComposition() {
   const version = renderVersion;
   drawPrint(composition.getContext('2d'), state.theme, state.paper, state.slots);
   $('preview').getContext('2d').drawImage(composition, 0, 0);
+  updateGuides();
   exportTimer = setTimeout(() => prepareOutput(version), 220);
 }
 
@@ -1310,21 +1317,6 @@ async function prepareOutput(version) {
   } finally {
     updateOutputControls();
   }
-}
-
-function previewPoint(event) {
-  const bounds = $('preview').getBoundingClientRect();
-  return { x: (event.clientX - bounds.left) / bounds.width * WIDTH, y: (event.clientY - bounds.top) / bounds.height * HEIGHT };
-}
-
-function moveCrop(index, dx, dy) {
-  const slot = state.slots[index];
-  if (!slot.photo || printing) return;
-  const rect = photoRect(THEMES[state.theme], index);
-  const size = cropSize(slot.photo, rect, slot.crop.zoom);
-  if (size.w - rect.w > .01) slot.crop.x = clamp(slot.crop.x + 2 * dx / (size.w - rect.w), -1, 1);
-  if (size.h - rect.h > .01) slot.crop.y = clamp(slot.crop.y + 2 * dy / (size.h - rect.h), -1, 1);
-  requestComposition();
 }
 
 let printing = false;
@@ -1473,8 +1465,6 @@ function showScreen(name) {
   if (name === 'capture') chooseMode(state.mode);
   if (name === 'customize') {
     updatePaperControls();
-    selectCrop(state.selected);
-    updateGuides();
     requestComposition();
   }
   window.scrollTo(0, 0);
@@ -1502,11 +1492,10 @@ function clearSession() {
   composition = null;
   $('preview').getContext('2d').clearRect(0, 0, WIDTH, HEIGHT);
   const previousTheme = state.theme;
-  Object.assign(state, { slots: newSlots(), theme: 0, paper: THEMES[0].defaultPaper, selected: 0, mode: 'live', facing: 'user' });
+  Object.assign(state, { slots: newSlots(), theme: 0, paper: THEMES[0].defaultPaper, mode: 'live', facing: 'user' });
   drawFrameChoices(previousTheme);
   drawFrameChoices(0);
   pickers.clear();
-  drag = null;
   releaseOutput();
   closeSave();
   $('native-input').value = $('library-input').value = '';
@@ -1524,7 +1513,7 @@ function loadDemo() {
   if (printing || (state.screen !== 'complete' && state.slots.some(slot => slot.photo || slot.busy)
       && !confirm('Replace this session with demo photos?'))) return;
   clearSession();
-  state.slots = samplePhotos().map(photo => ({ photo, crop: newCrop(), busy: false }));
+  state.slots = samplePhotos().map(photo => ({ photo, busy: false }));
   state.mode = 'manual';
   updateReview();
   showScreen('customize');
@@ -1563,20 +1552,10 @@ function initialize() {
   $('back').onclick = () => showScreen('capture');
   $('original').onclick = () => choosePaper('original');
   $('white').onclick = () => choosePaper('white');
-  $('replace').onclick = () => openPicker('library-input', state.selected, true);
-  $('reset-crop').onclick = () => {
-    if (printing) return;
-    state.slots[state.selected].crop = newCrop();
-    selectCrop(state.selected);
-    requestComposition();
-  };
-  $('zoom').oninput = event => {
-    if (printing) return;
-    state.slots[state.selected].crop.zoom = Number(event.target.value);
-    selectCrop(state.selected);
-    requestComposition();
-  };
-  all('[data-crop]').forEach(control => { control.onclick = () => selectCrop(Number(control.dataset.crop)); });
+  all('[data-replace]').forEach(control => {
+    control.onclick = () => openPicker('library-input', Number(control.dataset.replace), true);
+  });
+  $('video').addEventListener('resize', updateViewfinder);
   for (const id of ['native-input', 'library-input']) $(id).onchange = () => handleFile($(id));
   $('load-demo').onclick = loadDemo;
   $('safe-guide').onchange = $('slot-guide').onchange = updateGuides;
@@ -1585,34 +1564,6 @@ function initialize() {
   all('.print-action').forEach(control => { control.onclick = printPhoto; });
   all('.print-done').forEach(control => { control.onclick = finishPrint; });
   all('.save-action').forEach(control => { control.onclick = showSave; });
-
-  const preview = $('preview');
-  preview.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || printing) return;
-    const point = previewPoint(event);
-    const theme = THEMES[state.theme];
-    const index = theme.y.findIndex(y => point.y >= y && point.y <= y + theme.height
-      && point.x >= theme.x && point.x <= theme.x + theme.width);
-    if (index < 0) return;
-    selectCrop(index);
-    drag = { id: event.pointerId, index, point };
-    preview.setPointerCapture(event.pointerId);
-  });
-  preview.addEventListener('pointermove', event => {
-    if (drag?.id !== event.pointerId) return;
-    const point = previewPoint(event);
-    moveCrop(drag.index, point.x - drag.point.x, point.y - drag.point.y);
-    drag.point = point;
-  });
-  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    preview.addEventListener(event, () => { drag = null; });
-  }
-  preview.addEventListener('keydown', event => {
-    const offsets = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] };
-    if (!offsets[event.key]) return;
-    event.preventDefault();
-    moveCrop(state.selected, ...offsets[event.key]);
-  });
 
   // Browsers signal print dismissal using different combinations of these events.
   window.addEventListener('afterprint', finishPrint);
