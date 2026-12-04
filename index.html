@@ -149,12 +149,18 @@ dialog img{width:auto;max-height:44vh;margin:12px auto}
 .admin-warning{font-size:.87rem;color:#ffcb9d;white-space:pre-line;max-height:4rem;overflow:auto}
 .admin-warning[data-invalid=true]{color:#ffb5b3}
 #admin-status,.admin-feedback{white-space:pre-line;margin-bottom:6px}
+.layout-cards{display:flex;gap:8px;overflow:auto;padding:4px 4px 8px;scroll-snap-type:x proximity}
+.layout-card{flex:0 0 92px;display:grid;justify-items:center;gap:5px;align-content:start;scroll-snap-align:start;font-size:.78rem;line-height:1.2}
+.layout-card canvas{width:46px;height:66px}
+.admin-art{position:relative;width:min(100%,320px,47vh);margin:auto}
+#admin-preview{width:100%;touch-action:none}
+.admin-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @media(max-width:700px){
  .admin-grid{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
  .admin-head{padding:9px 12px}
  .admin-head h2{font-size:1.45rem}
  .admin-preview{top:63px;padding-bottom:5px;border-bottom:1px solid var(--line)}
- #admin-preview{width:min(100%,175px,23vh)}
+ .admin-art{width:min(100%,175px,23vh)}
 }
 .demo{padding-top:12px;color:var(--muted);font-size:.875rem}
 .demo:not([hidden]) + .hero{margin-top:auto}
@@ -282,6 +288,10 @@ dialog img{width:auto;max-height:44vh;margin:12px auto}
         </div>
         <div class="controls">
           <div class="panel">
+            <h2 id="layout-label">Layout</h2>
+            <div class="layout-cards" id="guest-layouts" role="group" aria-labelledby="layout-label"></div>
+          </div>
+          <div class="panel">
             <h2 id="paper-label">Background</h2>
             <div class="toggles" role="group" aria-labelledby="paper-label">
               <button class="button small" id="original" aria-pressed="true"><span class="swatch" aria-hidden="true"></span>Original</button>
@@ -347,27 +357,36 @@ dialog img{width:auto;max-height:44vh;margin:12px auto}
   </div>
   <div class="admin-grid">
     <div class="admin-preview">
-      <canvas id="admin-preview" width="1200" height="1800" role="img" aria-label="Live 4 by 6 inch print preview"></canvas>
+      <div class="admin-art">
+        <canvas id="admin-preview" width="1200" height="1800" role="img" aria-label="Live 4 by 6 inch print preview"></canvas>
+        <canvas class="admin-overlay" id="admin-overlay" width="1200" height="1800" aria-hidden="true"></canvas>
+      </div>
       <p id="admin-source" class="hint"></p>
+      <p id="admin-selection" class="hint"></p>
       <p id="admin-warning" class="admin-warning" role="status" hidden></p>
     </div>
     <div class="admin-controls">
       <div class="admin-pair">
         <label>Frame <select id="admin-theme"></select></label>
         <label>Background <select id="admin-paper"><option value="original">Original</option><option value="white">White</option></select></label>
+        <label>Layout <select id="admin-preset"></select></label>
+        <label>Edit layer <select id="admin-selection-control"></select></label>
       </div>
       <fieldset>
         <legend>Photo size</legend>
         <div id="admin-size-controls"></div>
-        <label>Measure photo <select id="admin-photo"></select></label>
         <div class="admin-pair">
-          <label>Width (px) <input id="admin-width" type="number" min="1" step="any"></label>
-          <label>Height (px) <input id="admin-height" type="number" min="1" step="any"></label>
+          <label>Photo width (px) <input id="admin-width" type="number" min="1" step="any"></label>
+          <label>Photo height (px) <input id="admin-height" type="number" min="1" step="any"></label>
         </div>
       </fieldset>
       <fieldset>
         <legend>Spacing and position</legend>
         <div id="admin-position-controls"></div>
+        <div class="admin-pair">
+          <label>Horizontal alignment <select id="admin-align-x"><option value="center">Preset</option><option value="left">Left</option><option value="right">Right</option></select></label>
+          <label>Vertical alignment <select id="admin-align-y"><option value="center">Preset</option><option value="top">Top</option><option value="bottom">Bottom</option></select></label>
+        </div>
         <div class="actions">
           <button class="button small" id="admin-center-x">Centre horizontally</button>
           <button class="button small" id="admin-center-y">Centre vertically</button>
@@ -383,14 +402,45 @@ dialog img{width:auto;max-height:44vh;margin:12px auto}
           <button class="button small" id="admin-theme-color">Use theme colour</button>
         </div>
       </fieldset>
-      <details class="panel">
+      <details class="panel" id="admin-photo-section">
         <summary>Advanced photo settings</summary>
         <div class="admin-controls">
           <div id="admin-gap-controls"></div>
-          <label>Adjust photo <select id="admin-individual"></select></label>
-          <div id="admin-photo-controls"></div>
-          <button class="button small" id="admin-reset-photo">Reset selected photo</button>
+          <div class="admin-controls" id="admin-individual-fields" hidden>
+            <div id="admin-photo-controls"></div>
+            <div class="admin-pair">
+              <label>Border visibility <select id="admin-photo-visible"><option value="inherit">Use group</option><option value="show">Show</option><option value="hide">Hide</option></select></label>
+              <label>Photo border colour <input id="admin-photo-color" type="color"></label>
+            </div>
+            <button class="button small" id="admin-photo-border-reset">Use group border</button>
+            <div class="actions" aria-label="Photo layer order">
+              <button class="button small" data-layer="forward">Bring Forward</button>
+              <button class="button small" data-layer="backward">Send Backward</button>
+              <button class="button small" data-layer="front">Bring to Front</button>
+              <button class="button small" data-layer="back">Send to Back</button>
+            </div>
+            <button class="button small" id="admin-reset-photo">Reset selected photo</button>
+          </div>
+          <label class="admin-check" id="admin-foreground-option" hidden><input id="admin-foreground" type="checkbox"> Place Gold Rules Above Photos</label>
         </div>
+      </details>
+      <details class="panel" id="admin-banner-section">
+        <summary>Event Branding</summary>
+        <div class="admin-controls">
+          <label>Placement <select id="admin-banner-placement"></select></label>
+          <div id="admin-banner-controls"></div>
+          <div class="actions">
+            <button class="button small" id="admin-banner-reset">Reset Banner Position</button>
+            <button class="button small" id="admin-banner-center">Centre Horizontally</button>
+            <button class="button small" id="admin-banner-size">Restore Original Banner Size</button>
+          </div>
+        </div>
+      </details>
+      <details class="panel">
+        <summary>Preview guides</summary>
+        <label class="admin-check"><input type="checkbox" id="admin-guides"> Alignment and safe-area guides</label>
+        <label class="admin-check"><input type="checkbox" id="admin-show-warnings" checked> Show overlap and artwork warnings</label>
+        <label class="admin-check"><input type="checkbox" id="admin-clean"> Clean preview</label>
       </details>
       <div class="actions">
         <button class="button primary" id="admin-save">Save Layout</button>
@@ -402,12 +452,23 @@ dialog img{width:auto;max-height:44vh;margin:12px auto}
         <div class="admin-controls">
           <button class="button small" id="admin-apply-all">Apply to All Frames</button>
           <label>Copy destination <select id="admin-destination"></select></label>
-          <button class="button small" id="admin-copy-frame">Copy Layout to Another Frame</button>
+          <button class="button small" id="admin-copy-frame">Copy Layout to Frame or Background</button>
+          <button class="button small" id="admin-banner-all">Apply Banner Position to All Frames</button>
           <div class="actions">
+            <button class="button small" id="admin-reset-layout">Restore Built-in Preset</button>
             <button class="button small" id="admin-reset-frame">Reset Current Frame</button>
-            <button class="button small" id="admin-reset-all">Reset All Frames</button>
+            <button class="button small" id="admin-reset-all">Reset All Settings</button>
           </div>
           <p class="status admin-feedback" id="admin-manage-status" role="status"></p>
+        </div>
+      </details>
+      <details class="panel">
+        <summary>Guest layout choices</summary>
+        <div class="admin-controls">
+          <div id="admin-enabled-controls"></div>
+          <label>Default guest layout <select id="admin-guest-default"></select></label>
+          <button class="button small" id="admin-save-guest">Save Guest Choices</button>
+          <p class="status" id="admin-guest-status" role="status"></p>
         </div>
       </details>
       <details class="panel">
@@ -430,6 +491,7 @@ dialog img{width:auto;max-height:44vh;margin:12px auto}
   </div>
 </dialog>
 <script src="./frame-layout.js"></script>
+<script src="./frame-branding.js"></script>
 <script>
 'use strict';
 const WIDTH = 1200;
@@ -439,17 +501,14 @@ const MAX_PHOTO_SIDE = 1920;
 
 // Each interior is a safe, centered column in the 1200 × 1800 print. The
 // limits and spacing keep the complete photos clear of the frame artwork.
-// Banner points were
-// traced against a 483 × 720 reference of each original and retain the matte
-// behind the original lettering in white mode.
+// Banner silhouettes and placement are defined in frame-branding.js.
 const THEMES = [
   {
     name: 'Midnight Sparkle', asset: './assets/IMG_2955.webp', style: 'sparkle', defaultPaper: 'original',
     interior: { width: 786, top: 224, bottom: 1412, gap: 25 }, stroke: 5, ink: '#C9A9DF',
     paper: '#15101D', trim: '#C9A9DF',
     white: {
-      black: 30, shadow: 86, saturation: .22, chroma: 16, matte: [21, 20, 24],
-      banner: [[146,635],[190,626],[243,623],[293,626],[337,632],[337,666],[292,659],[242,657],[193,660],[146,668]]
+      black: 30, shadow: 86, saturation: .22, chroma: 16, matte: [21, 20, 24]
     }
   },
   {
@@ -463,8 +522,7 @@ const THEMES = [
     interior: { width: 820, top: 185, bottom: 1432, gap: 33 }, stroke: 5, ink: '#D4AF37',
     paper: '#141011', trim: '#d9ad5f',
     white: {
-      black: 12, shadow: 70, saturation: .21, chroma: 9, matte: [0, 0, 0],
-      banner: [[126,626],[169,616],[192,615],[243,622],[292,626],[332,624],[356,619],[345,641],[356,655],[321,663],[281,658],[241,653],[192,652],[147,657],[126,662],[137,642]]
+      black: 12, shadow: 70, saturation: .21, chroma: 9, matte: [0, 0, 0]
     }
   },
   {
@@ -472,8 +530,7 @@ const THEMES = [
     interior: { width: 888, top: 160, bottom: 1480, gap: 26 }, stroke: 5, ink: '#C9A34E',
     paper: '#151113', trim: '#caa05d',
     white: {
-      black: 15, shadow: 74, saturation: .20, chroma: 8, matte: [0, 0, 0],
-      banner: [[139,623],[188,612],[239,608],[294,612],[344,622],[344,658],[292,648],[245,645],[191,649],[139,660]]
+      black: 15, shadow: 74, saturation: .20, chroma: 8, matte: [0, 0, 0]
     }
   },
   {
@@ -481,8 +538,7 @@ const THEMES = [
     interior: { width: 616, top: 388, bottom: 1372, gap: 23 }, stroke: 5, ink: '#C9A34E',
     paper: '#141115', trim: '#cba15d',
     white: {
-      black: 14, shadow: 72, saturation: .20, chroma: 8, matte: [0, 0, 0],
-      banner: [[140,589],[181,573],[221,565],[243,563],[281,568],[311,576],[342,587],[330,597],[331,613],[309,603],[278,596],[250,592],[225,592],[191,598],[154,613],[154,600]]
+      black: 14, shadow: 72, saturation: .20, chroma: 8, matte: [0, 0, 0]
     }
   }
 ];
@@ -500,7 +556,7 @@ const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const photosPrintHint = 'Open the saved image in Photos, then tap Share → Print.';
 const saveToPhotosHint = 'Tap Save Photo, then touch and hold the preview to save the image to Photos. ' + photosPrintHint;
-const state = { screen: 'welcome', mode: 'live', slots: newSlots(), theme: 0, paper: THEMES[0].defaultPaper, facing: 'user', session: 0 };
+const state = { screen: 'welcome', mode: 'live', slots: newSlots(), theme: 0, layout: 'stack', paper: THEMES[0].defaultPaper, facing: 'user', session: 0 };
 const art = THEMES.map(() => ({ source: null, variants: new Map(), thumbnails: new Map() }));
 let composition;
 let output = null;
@@ -655,48 +711,14 @@ function fallbackFrame(theme, paper) {
     }
     ctx.globalAlpha = 1;
   }
-  const plaqueY = theme.style === 'deco' ? 1588 : 1615;
-  const bannerInk = navy ? theme.trim : white ? '#815622' : '#f5dca9';
-  ctx.strokeStyle = paint;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(290, plaqueY + 20);
-  ctx.lineTo(910, plaqueY + 20);
-  ctx.stroke();
-  sparkle(ctx, 600, plaqueY - 62, 20, paint);
-  ctx.fillStyle = bannerInk;
-  ctx.textAlign = 'center';
-  ctx.font = '41px Georgia, serif';
-  ctx.fillText('TPC YOUTH FORMAL', 600, plaqueY, 640);
-  ctx.font = '34px Georgia, serif';
-  ctx.fillText('2 0 2 6', 600, plaqueY + 65);
   return canvas;
 }
 
-function bannerMask(points, bounds) {
-  if (!points) return null;
-  const mapped = points.map(([x, y]) => [bounds.x + x / 483 * bounds.w, bounds.y + y / 720 * bounds.h]);
-  const top = Math.max(0, Math.floor(Math.min(...mapped.map(point => point[1]))) - 1);
-  const bottom = Math.min(HEIGHT, Math.ceil(Math.max(...mapped.map(point => point[1]))) + 1);
-  const canvas = makeCanvas(WIDTH, bottom - top);
-  const ctx = canvas.getContext('2d');
-  ctx.beginPath();
-  mapped.forEach(([x, y], index) => {
-    if (index === 0) ctx.moveTo(x, y - top);
-    else ctx.lineTo(x, y - top);
-  });
-  ctx.closePath();
-  ctx.fill();
-  return { top, bottom, data: ctx.getImageData(0, 0, WIDTH, bottom - top).data };
-}
-
-function whiteArtwork(ctx, config, bounds) {
+function whiteArtwork(ctx, config) {
   const pixels = ctx.getImageData(0, 0, WIDTH, HEIGHT);
   const data = pixels.data;
   const classic = config.cream;
-  const mask = bannerMask(config.banner, bounds);
   for (let y = 0; y < HEIGHT; y++) {
-    const maskRow = mask && y >= mask.top && y < mask.bottom ? (y - mask.top) * WIDTH : -1;
     for (let x = 0; x < WIDTH; x++) {
       const i = (y * WIDTH + x) * 4;
       const r = data[i], g = data[i + 1], b = data[i + 2];
@@ -712,8 +734,6 @@ function whiteArtwork(ctx, config, bounds) {
         for (let c = 0; c < 3; c++) data[i + c] += (255 - data[i + c]) * weight;
         continue;
       }
-      const protect = maskRow >= 0 ? mask.data[(maskRow + x) * 4 + 3] / 255 : 0;
-      if (protect === 1) continue;
       // Estimate an antialiased foreground over a dark matte. Strong color
       // retains its original value while the edge mixes into the white paper.
       const saturation = chroma / Math.max(max, 1);
@@ -724,7 +744,7 @@ function whiteArtwork(ctx, config, bounds) {
       for (let c = 0; c < 3; c++) {
         const lifted = Math.max(0, data[i + c] - config.matte[c] * (1 - coverage))
           + 255 * (1 - coverage);
-        data[i + c] = lifted * (1 - protect) + data[i + c] * protect;
+        data[i + c] = lifted;
       }
     }
   }
@@ -739,6 +759,7 @@ function frameArt(index, paper, thumbnail = false) {
     const full = frameArt(index, paper);
     const thumb = makeCanvas(240, 360);
     thumb.getContext('2d').drawImage(full, 0, 0, 240, 360);
+    thumb.branding = full.branding;
     cache.set(paper, thumb);
     if (!item.source) item.variants.delete(paper);
     return thumb;
@@ -754,9 +775,12 @@ function frameArt(index, paper, thumbnail = false) {
     const w = item.source.naturalWidth * scale, h = item.source.naturalHeight * scale;
     const bounds = { x: (WIDTH - w) / 2, y: (HEIGHT - h) / 2, w, h };
     ctx.drawImage(item.source, bounds.x, bounds.y, bounds.w, bounds.h);
-    if (paper === 'white') whiteArtwork(ctx, theme.white, bounds);
+    canvas.branding = splitFrameBranding(canvas, theme, bounds);
+    if (paper === 'white') whiteArtwork(ctx, theme.white);
+    if (theme.style === 'timeless') canvas.trim = canvas;
   } else {
     canvas = fallbackFrame(theme, paper);
+    canvas.branding = fallbackBanner(theme);
   }
   cache.set(paper, canvas);
   // Retain the most recently used full-size variants on memory-constrained iPads.
@@ -816,35 +840,39 @@ function drawPrint(ctx, index, paper, slots, thumbnail = false, measured = measu
   const frame = frameArt(index, paper, thumbnail);
   frame.used = performance.now();
   ctx.drawImage(frame, 0, 0, WIDTH, HEIGHT);
-  const { border, color, rects } = measured;
-  for (const rect of rects) {
-    const { photo, x, y, w, h } = rect;
+  for (const { photo, x, y, w, h, rotation, border, color } of orderedPhotos(measured)) {
+    ctx.save();
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.rotate(rotation * Math.PI / 180);
     if (border) {
-      const outer = outerPhotoRect(rect, border);
       ctx.fillStyle = color;
-      ctx.fillRect(outer.x, outer.y, outer.w, outer.h);
+      ctx.fillRect(-w / 2 - border, -h / 2 - border, w + 2 * border, h + 2 * border);
     }
-    ctx.drawImage(photo, x, y, w, h);
+    ctx.drawImage(photo, -w / 2, -h / 2, w, h);
+    ctx.restore();
   }
+  if (measured.foreground) drawForeground(ctx, frame, thumbnail);
+  drawBranding(ctx, frame.branding, measured.banner);
 }
 
-function samplePhotos() {
+function samplePhotos(portrait = false) {
   const palettes = [
     ['#514060', '#e0a9af', '#e7af87', '#735482', '#402a34', '#debdab'],
     ['#683a4c', '#dd9a75', '#bc7d58', '#3b3e5b', '#231c24', '#eaa1a8'],
     ['#343956', '#b397b5', '#e0ae8c', '#8f5c64', '#512f3b', '#b4aaec']
   ];
   return palettes.map(([dark, light, skin, suit, hair, glow], i) => {
-    const canvas = makeCanvas(1000, 540);
+    const width = portrait ? 600 : 1000, height = portrait ? 800 : 540;
+    const canvas = makeCanvas(width, height);
     const ctx = canvas.getContext('2d');
     const random = seeded(913 + i);
-    const backdrop = ctx.createLinearGradient(0, 0, 1000, 540);
+    const backdrop = ctx.createLinearGradient(0, 0, width, height);
     backdrop.addColorStop(0, dark);
     backdrop.addColorStop(1, light);
     ctx.fillStyle = backdrop;
-    ctx.fillRect(0, 0, 1000, 540);
+    ctx.fillRect(0, 0, width, height);
     for (let j = 0; j < 34; j++) {
-      const x = random() * 1000, y = random() * 500, radius = 10 + random() * 65;
+      const x = random() * width, y = random() * height, radius = 10 + random() * 65;
       const halo = ctx.createRadialGradient(x, y, 1, x, y, radius);
       halo.addColorStop(0, '#fff1ca65');
       halo.addColorStop(1, '#fff1ca00');
@@ -857,7 +885,10 @@ function samplePhotos() {
       ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-    for (const [x, y, scale, flip] of [[300 + i * 23, 247 - i * 6, .91, 1], [635 - i * 13, 231 + i * 10, .98, -1]]) {
+    const subjects = portrait
+      ? [[197 + i * 13, 302 - i * 12, .90, 1], [408 - i * 12, 270 + i * 11, 1.05, -1]]
+      : [[300 + i * 23, 247 - i * 6, .91, 1], [635 - i * 13, 231 + i * 10, .98, -1]];
+    for (const [x, y, scale, flip] of subjects) {
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(scale * flip, scale);
@@ -902,7 +933,12 @@ function drawFrameChoices(index) {
   const theme = THEMES[index];
   const paper = state.theme === index ? state.paper : theme.defaultPaper;
   const frame = frameArt(index, paper, true);
-  canvas.getContext('2d').drawImage(frame, 0, 0, canvas.width, canvas.height);
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(canvas.width / WIDTH, canvas.height / HEIGHT);
+  ctx.drawImage(frame, 0, 0, WIDTH, HEIGHT);
+  drawBranding(ctx, frame.branding, measureBanner(theme, defaultBanner('stack')));
+  ctx.restore();
 }
 
 function status(id, message = '') {
@@ -1345,6 +1381,7 @@ function updateGuides(measured = resolveLayout(state.theme, state.paper, state.s
     const guide = document.createElement('div');
     guide.className = 'guide slot-guide';
     positionOverlay(guide, rect);
+    guide.style.transform = 'rotate(' + rect.rotation + 'deg)';
     $('preview-wrap').append(guide);
   }
 }
@@ -1364,6 +1401,7 @@ function paintComposition() {
   const version = renderVersion;
   const { measured, incompatible } = resolveLayout(state.theme, state.paper, state.slots);
   $('layout-fallback').hidden = !incompatible;
+  syncGuestLayouts();
   drawPrint(composition.getContext('2d'), state.theme, state.paper, state.slots, false, measured);
   $('preview').getContext('2d').drawImage(composition, 0, 0);
   updateGuides(measured);
@@ -1625,7 +1663,7 @@ function clearSession() {
   composition = null;
   $('preview').getContext('2d').clearRect(0, 0, WIDTH, HEIGHT);
   const previousTheme = state.theme;
-  Object.assign(state, { slots: newSlots(), theme: 0, paper: THEMES[0].defaultPaper, mode: 'live', facing: 'user' });
+  Object.assign(state, { slots: newSlots(), theme: 0, paper: THEMES[0].defaultPaper, layout: layoutSettings.guest.default, mode: 'live', facing: 'user' });
   drawFrameChoices(previousTheme);
   drawFrameChoices(0);
   pickers.clear();
@@ -1646,13 +1684,14 @@ function loadDemo() {
   if (printing || (state.screen !== 'complete' && state.slots.some(slot => slot.photo || slot.busy)
       && !confirm('Replace this session with demo photos?'))) return;
   clearSession();
-  state.slots = samplePhotos().map(photo => ({ photo, busy: false }));
+  state.slots = samplePhotos(true).map(photo => ({ photo, busy: false }));
   state.mode = 'manual';
   updateReview();
   showScreen('customize');
 }
 
 function initialize() {
+  initializeGuestLayouts();
   if (isIOS) {
     const hint = 'In the share sheet, choose Print and select Canon SELPHY CP1500. '
       + 'If Print is missing, choose Save Image. ' + photosPrintHint;

@@ -1,6 +1,6 @@
 # TPC Youth Formal 2026 Photo Booth
 
-A browser-based, three-photo booth for iPhone, iPad and desktop. The app runs from a single HTML file. Guest images are processed in memory on the device. Use **New Photo Session** to release the previous group's photos. PNGs that an operator downloads or saves remain on that device.
+A browser-based, three-photo booth for iPhone, iPad and desktop. The app runs as a static HTML page with local JavaScript files. Guest images are processed in memory on the device. Use **New Photo Session** to release the previous group's photos. PNGs that an operator downloads or saves remain on that device.
 
 ## Run locally
 
@@ -32,7 +32,7 @@ Create an empty GitHub repository. GitHub Free supports Pages from a public repo
 
 ```sh
 git init -b main
-git add index.html frame-layout.js frame-editor.js README.md .gitignore .nojekyll assets/.gitkeep
+git add index.html frame-layout.js frame-branding.js frame-editor.js README.md .gitignore .nojekyll assets/.gitkeep
 git add assets/
 git commit -m "Build TPC Youth Formal photo booth"
 git remote add origin https://github.com/USERNAME/REPOSITORY-NAME.git
@@ -62,18 +62,22 @@ In the repository, open **Settings → Pages**. Under **Build and deployment**, 
 
 ## Edit frame layouts
 
-On the welcome or frame selection screen, tap the gear and confirm **Open operator frame settings?** The preview uses the three current session photos when available and labelled sample photos otherwise. Pick a frame and background, then adjust the photo sizes, spacing, offsets or borders. The width and height fields refer to the selected photo and change the master size proportionally. Use **Advanced photo settings** to size or move one photo independently or to set unequal gaps.
+1. From Welcome or Customize, tap the gear and confirm **Open operator frame settings**. Select a frame, background and layout. The editor uses your current three photos or a set of portrait samples.
+2. Use **Edit layer** to choose **All photos**, one photo, or **Event banner**. Group size, spacing, and alignment keep the preset arrangement. An individual width or height change scales that photo proportionally. Open **Advanced photo settings** for individual offsets, border, rotation and layer order. Drag the selected photo or group in the preview, or drag directly from the banner to move it.
+3. Open **Event Branding** to pick a placement or change the banner's centre, size, or scale. **Original Position** returns to the artwork's original ribbon location. The banner always sits above the photos.
+4. Choose **Save Layout**. The editor asks for acknowledgement when photos overlap or cover decorative artwork. Layouts that fully hide a photo, clip the banner, or extend a rotated photo or border outside the print cannot be saved. If a new set of photos makes a saved composition unsafe, the booth keeps the settings and uses the built-in preset for that print.
+5. Use **Manage frame layouts** to copy the current preset to another theme or background, apply it everywhere, spread banner position, or restore built-in settings. Use **Guest layout choices** to enable presets and choose the default for new sessions.
 
-Select **Save Layout** to save the current frame and background on this device, then **Done** to return to the booth. **Manage frame layouts** contains copy, apply-to-all, and reset actions. Copying preserves the destination's border colour. The preview flags decoration encroachment for confirmation and blocks layouts that cover event lettering, overlap, or extend beyond the canvas. If a later set of photos is incompatible with a saved layout, the booth shows a notice and uses the recommended layout for that print.
+Layouts are saved independently for each frame, background, and preset. Settings from version 1 are loaded into the matching **Classic Stack** layouts with their original offsets, sizes and gaps. The first save writes version 2. Version 1 and version 2 JSON can both be imported.
 
-To transfer your layouts, save them on the Mac, then use **Transfer settings → Export Settings as JSON**. AirDrop the JSON file to the iPhone and save it in Files. Open the booth on the iPhone, enter the editor, and choose **Transfer settings → Import Settings from JSON** to select the file. Clipboard copying and pasting are also available, with a **Settings JSON** field for manual transfer. Settings are stored in that browser and contain no guest photos. Export a copy before clearing the browser's site data.
+To transfer settings, choose **Transfer settings → Export Settings as JSON**, AirDrop the file to the iPhone, then use **Import Settings from JSON** on the iPhone. Clipboard transfers and manual JSON entry are also available. Settings are tied to the browser and site address. Export a copy before resetting them. Guest photographs stay in memory and are excluded from the settings file.
 
 ## Customize the booth code
 
 Open `index.html` and find the `THEMES` configuration in the script. Coordinates are measured on the full 1200 × 1800 canvas from the top left. The output PNG carries 300 PPI density metadata and the desktop print fallback uses an explicit 4 × 6-inch print box.
 
-- **Placement.** Set each theme's `interior.width`, `top`, `bottom` and `gap` to define the safe centered column. The layout fits each complete photo proportionally and spaces the three bordered rectangles evenly. Adjust `stroke` and `ink` for the exterior photo borders.
-- **White processing.** For dark artwork, `black` and `shadow` set the smooth luminance transition. `saturation` and `chroma` protect colored motifs, and `matte` describes the dark paper color under antialiased edges. The `banner` polygon retains the dark paper underneath the original lettering. Its coordinates use a 483 × 720 reference of the uncropped artwork. Classic Elegance uses the cream-specific branch to lighten the light, warm paper and preserve the dark navy. Use `light` and `warmth` to tune its paper range. If a frame's conversion is unsuitable, set `defaultPaper` to `'original'` while you tune its mask or thresholds.
+- **Placement.** Set each theme's `interior.width`, `top`, `bottom` and `gap` to define the safe centered column. The Classic Stack layout fits each complete photo proportionally. The five creative layouts use adaptive cells in `frame-layout.js`. Adjust `stroke` and `ink` for the exterior photo borders.
+- **White processing.** For dark artwork, `black` and `shadow` set the smooth luminance transition. `saturation` and `chroma` protect colored motifs, and `matte` describes the dark paper color under antialiased edges. The renderer derives a separate transparent ribbon and a reconstructed background from each original using the masks in `frame-branding.js`. The cutout keeps the original dark paper behind the lettering for contrast and is shared by both background variants. Timeless Gold also supports a separate foreground layer for its gold rules. Classic Elegance uses the cream-specific branch to lighten the light, warm paper and preserve the dark navy. Use `light` and `warmth` to tune its paper range. If a frame's conversion is unsuitable, set `defaultPaper` to `'original'` while you tune its mask or thresholds.
 - **Validate original artwork.** The layout and masks were fitted to the five supplied JPGs. If you replace one, compare both variants in demo and check the footer and corners before making a physical test print.
 - **Countdown.** Set `TIMING.first` to 3 or 5 for the default first-photo countdown. Set `TIMING.gap` to the number of seconds between subsequent exposures. The guest can change the initial countdown on the capture screen.
 - **Future designs.** Replace a theme's configuration or add to `THEMES` with a relative artwork path, a fallback style, interior bounds and white-processing settings. To feature an additional design on the welcome screen, add a corresponding `.hero-print` canvas and positioning style. Allowlist new artwork filenames in `.gitignore` and verify both variants before pushing.
