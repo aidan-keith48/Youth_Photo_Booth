@@ -32,7 +32,7 @@ Create an empty GitHub repository. GitHub Free supports Pages from a public repo
 
 ```sh
 git init -b main
-git add index.html README.md .gitignore .nojekyll assets/.gitkeep
+git add index.html frame-layout.js frame-editor.js README.md .gitignore .nojekyll assets/.gitkeep
 git add assets/
 git commit -m "Build TPC Youth Formal photo booth"
 git remote add origin https://github.com/USERNAME/REPOSITORY-NAME.git
@@ -60,7 +60,15 @@ In the repository, open **Settings → Pages**. Under **Build and deployment**, 
 - **Front-camera framing.** In portrait, the viewfinder shows the whole stream Safari provides and mirrors the saved selfie to match. If Safari exposes a lower zoom setting, the booth requests it. Camera lens and field-of-view options are controlled by Safari and the device.
 - **Before guests arrive.** On the actual iPad, test front/rear switching, permission prompts, one native camera capture, one library upload, PNG download or sharing, one canceled print and one real print. Check margins, color and legibility on paper before finalizing the artwork.
 
-## Customize the booth
+## Edit frame layouts
+
+On the welcome or frame selection screen, tap the gear and confirm **Open operator frame settings?** The preview uses the three current session photos when available and labelled sample photos otherwise. Pick a frame and background, then adjust the photo sizes, spacing, offsets or borders. The width and height fields refer to the selected photo and change the master size proportionally. Use **Advanced photo settings** to size or move one photo independently or to set unequal gaps.
+
+Select **Save Layout** to save the current frame and background on this device, then **Done** to return to the booth. **Manage frame layouts** contains copy, apply-to-all, and reset actions. Copying preserves the destination's border colour. The preview flags decoration encroachment for confirmation and blocks layouts that cover event lettering, overlap, or extend beyond the canvas. If a later set of photos is incompatible with a saved layout, the booth shows a notice and uses the recommended layout for that print.
+
+To transfer your layouts, save them on the Mac, then use **Transfer settings → Export Settings as JSON**. AirDrop the JSON file to the iPhone and save it in Files. Open the booth on the iPhone, enter the editor, and choose **Transfer settings → Import Settings from JSON** to select the file. Clipboard copying and pasting are also available, with a **Settings JSON** field for manual transfer. Settings are stored in that browser and contain no guest photos. Export a copy before clearing the browser's site data.
+
+## Customize the booth code
 
 Open `index.html` and find the `THEMES` configuration in the script. Coordinates are measured on the full 1200 × 1800 canvas from the top left. The output PNG carries 300 PPI density metadata and the desktop print fallback uses an explicit 4 × 6-inch print box.
 

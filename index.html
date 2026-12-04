@@ -124,6 +124,38 @@ dialog{max-width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);backg
 dialog::backdrop{background:#0a080ce0}
 dialog h2{font-size:1.75rem;margin-bottom:9px}
 dialog img{width:auto;max-height:44vh;margin:12px auto}
+.admin-gear{width:44px;min-height:44px;padding:0;color:var(--muted);font-size:1.2rem}
+#admin-dialog{width:min(960px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);padding:0}
+.admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px}
+.admin-head h2{margin:0}
+.admin-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start;gap:16px;padding:16px}
+.admin-preview{position:sticky;top:76px;z-index:1;text-align:center;background:var(--surface);display:grid;gap:6px}
+#admin-preview{width:min(100%,320px,47vh);height:auto;aspect-ratio:2/3;margin:auto;background:var(--base)}
+.admin-controls{display:grid;gap:12px;min-width:0}
+.admin-controls fieldset{display:grid;gap:9px;border:1px solid var(--line);border-radius:9px;margin:0;padding:10px;min-width:0}
+.admin-controls legend,.admin-controls summary{color:var(--gold);font-weight:650}
+.admin-controls summary{cursor:pointer;min-height:44px;line-height:44px}
+.admin-controls details[open] summary{margin-bottom:8px}
+.admin-controls label{display:grid;gap:3px;min-width:0}
+.admin-controls div[id$="-controls"]{display:grid;gap:8px}
+.admin-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.admin-metric{display:grid;grid-template-columns:minmax(0,1fr) 7rem;gap:8px;align-items:center}
+.admin-controls input:is([type=number],[type=color]),.admin-controls textarea{min-height:44px;width:100%;padding:6px;border:1px solid var(--line);border-radius:7px;background:var(--raised);color:var(--ink);font:inherit}
+.admin-controls input[type=range]{width:100%;min-height:36px;margin:0;accent-color:var(--gold)}
+.admin-controls input[type=number],.admin-controls select,.admin-controls textarea{font-size:16px}
+.admin-controls label.admin-check{display:flex;align-items:center;gap:8px;min-height:44px}
+.admin-check input{accent-color:var(--gold);width:20px;height:20px}
+.admin-controls textarea{min-height:80px;resize:vertical}
+.admin-warning{font-size:.87rem;color:#ffcb9d;white-space:pre-line;max-height:4rem;overflow:auto}
+.admin-warning[data-invalid=true]{color:#ffb5b3}
+#admin-status,.admin-feedback{white-space:pre-line;margin-bottom:6px}
+@media(max-width:700px){
+ .admin-grid{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
+ .admin-head{padding:9px 12px}
+ .admin-head h2{font-size:1.45rem}
+ .admin-preview{top:63px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+ #admin-preview{width:min(100%,175px,23vh)}
+}
 .demo{padding-top:12px;color:var(--muted);font-size:.875rem}
 .demo:not([hidden]) + .hero{margin-top:auto}
 .demo label{display:flex;min-height:44px;align-items:center;gap:6px}
@@ -171,7 +203,10 @@ dialog img{width:auto;max-height:44vh;margin:12px auto}
 <div class="app">
   <header class="mast">
     <div class="brand"><span class="mark" aria-hidden="true">✦</span><span>TPC Youth Formal<br><time datetime="2026">2026</time></span></div>
-    <button class="button subtle small" id="exit" hidden>End session</button>
+    <div class="actions">
+      <button class="button subtle admin-gear" id="admin-open" aria-label="Open operator settings" title="Operator settings">⚙</button>
+      <button class="button subtle small" id="exit" hidden>End session</button>
+    </div>
   </header>
   <aside id="demo" class="stage demo" aria-label="Demo controls" hidden>
     <button class="button small" id="load-demo">Load sample photos</button>
@@ -268,6 +303,7 @@ dialog img{width:auto;max-height:44vh;margin:12px auto}
             <button class="button subtle" id="back">Back</button>
           </div>
           <p class="hint print-hint">Select Canon SELPHY CP1500, confirm postcard or 4 × 6 paper where available, and print.</p>
+          <p class="hint" id="layout-fallback" role="status" hidden>These photos need the recommended layout to fit safely. Your saved layout is still available in operator settings.</p>
           <p class="status output-status" role="status"></p>
           <button class="button subtle print-done" hidden>Done with print dialog</button>
         </div>
@@ -304,6 +340,96 @@ dialog img{width:auto;max-height:44vh;margin:12px auto}
   <p class="status" id="save-status" role="status"></p>
 </dialog>
 <div id="print-sheet"><img id="print-image" alt="Finished TPC Youth Formal 2026 photo print"></div>
+<dialog id="admin-dialog" aria-labelledby="admin-title">
+  <div class="admin-head">
+    <h2 id="admin-title">Admin Frame Editor</h2>
+    <button class="button small" id="admin-done" autofocus>Done</button>
+  </div>
+  <div class="admin-grid">
+    <div class="admin-preview">
+      <canvas id="admin-preview" width="1200" height="1800" role="img" aria-label="Live 4 by 6 inch print preview"></canvas>
+      <p id="admin-source" class="hint"></p>
+      <p id="admin-warning" class="admin-warning" role="status" hidden></p>
+    </div>
+    <div class="admin-controls">
+      <div class="admin-pair">
+        <label>Frame <select id="admin-theme"></select></label>
+        <label>Background <select id="admin-paper"><option value="original">Original</option><option value="white">White</option></select></label>
+      </div>
+      <fieldset>
+        <legend>Photo size</legend>
+        <div id="admin-size-controls"></div>
+        <label>Measure photo <select id="admin-photo"></select></label>
+        <div class="admin-pair">
+          <label>Width (px) <input id="admin-width" type="number" min="1" step="any"></label>
+          <label>Height (px) <input id="admin-height" type="number" min="1" step="any"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Spacing and position</legend>
+        <div id="admin-position-controls"></div>
+        <div class="actions">
+          <button class="button small" id="admin-center-x">Centre horizontally</button>
+          <button class="button small" id="admin-center-y">Centre vertically</button>
+        </div>
+        <p id="admin-measurements" class="hint"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Photo borders</legend>
+        <label class="admin-check"><input id="admin-border-visible" type="checkbox"> Show borders</label>
+        <div id="admin-border-controls"></div>
+        <div class="admin-pair">
+          <label>Border colour <input id="admin-color" type="color"></label>
+          <button class="button small" id="admin-theme-color">Use theme colour</button>
+        </div>
+      </fieldset>
+      <details class="panel">
+        <summary>Advanced photo settings</summary>
+        <div class="admin-controls">
+          <div id="admin-gap-controls"></div>
+          <label>Adjust photo <select id="admin-individual"></select></label>
+          <div id="admin-photo-controls"></div>
+          <button class="button small" id="admin-reset-photo">Reset selected photo</button>
+        </div>
+      </details>
+      <div class="actions">
+        <button class="button primary" id="admin-save">Save Layout</button>
+        <button class="button small" id="admin-cancel">Cancel Changes</button>
+      </div>
+      <p id="admin-status" class="status" role="status"></p>
+      <details class="panel">
+        <summary>Manage frame layouts</summary>
+        <div class="admin-controls">
+          <button class="button small" id="admin-apply-all">Apply to All Frames</button>
+          <label>Copy destination <select id="admin-destination"></select></label>
+          <button class="button small" id="admin-copy-frame">Copy Layout to Another Frame</button>
+          <div class="actions">
+            <button class="button small" id="admin-reset-frame">Reset Current Frame</button>
+            <button class="button small" id="admin-reset-all">Reset All Frames</button>
+          </div>
+          <p class="status admin-feedback" id="admin-manage-status" role="status"></p>
+        </div>
+      </details>
+      <details class="panel">
+        <summary>Transfer settings</summary>
+        <div class="admin-controls">
+          <p class="hint">Save your layouts before exporting. Transfers include settings only.</p>
+          <div class="actions">
+            <button class="button small" id="admin-export">Export Settings as JSON</button>
+            <button class="button small" id="admin-import">Import Settings from JSON</button>
+            <input id="admin-file" type="file" accept=".json,application/json" hidden>
+            <button class="button small" id="admin-clipboard-copy">Copy Settings to Clipboard</button>
+            <button class="button small" id="admin-clipboard-paste">Paste Settings from Clipboard</button>
+          </div>
+          <label>Settings JSON <textarea id="admin-json" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+          <button class="button small" id="admin-text-import">Import Settings from Text</button>
+          <p class="status admin-feedback" id="admin-feedback" role="status"></p>
+        </div>
+      </details>
+    </div>
+  </div>
+</dialog>
+<script src="./frame-layout.js"></script>
 <script>
 'use strict';
 const WIDTH = 1200;
@@ -653,6 +779,7 @@ function loadFrames() {
       drawFrameChoices(index);
       drawHero(index);
       if (state.screen === 'customize' && state.theme === index) requestComposition();
+      if (admin?.theme === index) scheduleAdminPreview();
     };
     const alternate = theme.asset.replace(/\.webp$/, '.JPG');
     image.onerror = () => { if (!image.src.endsWith(alternate.slice(1))) image.src = alternate; };
@@ -683,17 +810,20 @@ function layoutPhotos(theme, slots) {
   });
 }
 
-function drawPrint(ctx, index, paper, slots, thumbnail = false) {
-  const theme = THEMES[index];
+function drawPrint(ctx, index, paper, slots, thumbnail = false, measured = measureLayout(THEMES[index], slots, defaultLayout())) {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   const frame = frameArt(index, paper, thumbnail);
   frame.used = performance.now();
   ctx.drawImage(frame, 0, 0, WIDTH, HEIGHT);
-  const border = theme.stroke;
-  for (const { photo, x, y, w, h } of layoutPhotos(theme, slots)) {
-    ctx.fillStyle = theme.ink;
-    ctx.fillRect(x - border, y - border, w + 2 * border, h + 2 * border);
+  const { border, color, rects } = measured;
+  for (const rect of rects) {
+    const { photo, x, y, w, h } = rect;
+    if (border) {
+      const outer = outerPhotoRect(rect, border);
+      ctx.fillStyle = color;
+      ctx.fillRect(outer.x, outer.y, outer.w, outer.h);
+    }
     ctx.drawImage(photo, x, y, w, h);
   }
 }
@@ -1207,11 +1337,11 @@ function choosePaper(paper) {
   requestAnimationFrame(() => drawFrameChoices(state.theme));
 }
 
-function updateGuides() {
+function updateGuides(measured = resolveLayout(state.theme, state.paper, state.slots).measured) {
   $('safe-overlay').hidden = !demo || !$('safe-guide').checked;
   all('.slot-guide').forEach(guide => guide.remove());
   if (!demo || !$('slot-guide').checked) return;
-  for (const rect of layoutPhotos(THEMES[state.theme], state.slots)) {
+  for (const rect of measured.rects) {
     const guide = document.createElement('div');
     guide.className = 'guide slot-guide';
     positionOverlay(guide, rect);
@@ -1232,9 +1362,11 @@ function paintComposition() {
   if (state.screen !== 'customize') return;
   composition ??= makeCanvas();
   const version = renderVersion;
-  drawPrint(composition.getContext('2d'), state.theme, state.paper, state.slots);
+  const { measured, incompatible } = resolveLayout(state.theme, state.paper, state.slots);
+  $('layout-fallback').hidden = !incompatible;
+  drawPrint(composition.getContext('2d'), state.theme, state.paper, state.slots, false, measured);
   $('preview').getContext('2d').drawImage(composition, 0, 0);
-  updateGuides();
+  updateGuides(measured);
   exportTimer = setTimeout(() => prepareOutput(version), 220);
 }
 
@@ -1453,6 +1585,7 @@ async function keepAwake() {
 function showScreen(name) {
   if (state.screen === 'capture' && name !== 'capture') stopCamera();
   state.screen = name;
+  $('admin-open').hidden = name !== 'welcome' && name !== 'customize';
   $('exit').hidden = name === 'welcome' || name === 'complete';
   $('welcome').hidden = name !== 'welcome';
   $('workflow').hidden = name === 'welcome';
@@ -1594,7 +1727,7 @@ function initialize() {
   });
 }
 
-initialize();
 </script>
+<script src="./frame-editor.js"></script>
 </body>
 </html>
